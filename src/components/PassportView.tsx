@@ -408,7 +408,7 @@ const CertificateModal: React.FC<{
                 <div className="text-[10px] uppercase font-bold text-slate-400">Verification Hash</div>
                 <div className="text-xs font-mono font-bold text-emerald-700">{certificate.verificationCode}</div>
                 <a
-                  href={`/?verify=${encodeURIComponent(certificate.verificationCode)}`}
+                  href={`${window.location.origin}${window.location.pathname}?verify=${encodeURIComponent(certificate.verificationCode)}`}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 hover:underline mt-0.5"
@@ -419,7 +419,7 @@ const CertificateModal: React.FC<{
               </div>
               <div className="w-16 h-16 bg-white rounded-lg flex items-center justify-center border border-emerald-200 p-1 shadow-xs shrink-0">
                 <QRCodeSVG
-                  value={`${window.location.origin}/?verify=${encodeURIComponent(certificate.verificationCode)}`}
+                  value={`${window.location.origin}${window.location.pathname}?verify=${encodeURIComponent(certificate.verificationCode)}`}
                   size={56}
                   level="M"
                   fgColor="#0f172a"

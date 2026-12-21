@@ -26,7 +26,20 @@ export const CertificateVerifyPage: React.FC<Props> = ({ code, onBack }) => {
       if (res.ok && res.data?.valid && res.data.certificate) {
         setCertificate(res.data.certificate);
       } else {
-        setError(res.data?.error || res.error || 'Could not find a matching certificate for this code.');
+        // Fallback to browser-saved certificates when hosted without a backend (e.g., GitHub Pages)
+        let localMatch: Certificate | undefined;
+        try {
+          const raw = localStorage.getItem('vm_certificates');
+          const certs = raw ? (JSON.parse(raw) as Certificate[]) : [];
+          localMatch = certs.find(c => c.verificationCode === code || c.id === code);
+        } catch {
+          localMatch = undefined;
+        }
+        if (localMatch) {
+          setCertificate(localMatch);
+        } else {
+          setError(res.data?.error || res.error || 'Could not find a matching certificate for this code.');
+        }
       }
       setLoading(false);
     }

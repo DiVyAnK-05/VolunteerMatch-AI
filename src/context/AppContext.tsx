@@ -103,6 +103,68 @@ interface AppContextType {
   logout: () => Promise<void>;
 }
 
+const LOCAL_SESSION_KEY = 'vm_local_demo_session';
+const LOCAL_ACCOUNTS_KEY = 'vm_local_demo_accounts';
+
+interface LocalDemoAccount {
+  user: AuthUser;
+  passwordHash: string;
+}
+
+async function sha256Hex(input: string): Promise<string> {
+  const data = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(digest))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function getDemoUser(role: 'volunteer' | 'ngo'): AuthUser {
+  const ngo = initialNGOs[1] || initialNGOs[0];
+  if (role === 'ngo') {
+    return {
+      id: 'ngo-pehchaan-coord',
+      name: `${ngo.name} Coordinator`,
+      email: 'coordinator@pehchaanstreetschool.org',
+      role: 'ngo',
+      avatar: ngo.logo,
+      lastLoginAt: new Date().toISOString(),
+    };
+  }
+  return {
+    id: initialVolunteerProfile.id,
+    name: initialVolunteerProfile.name,
+    email: initialVolunteerProfile.email,
+    role: 'volunteer',
+    avatar: initialVolunteerProfile.avatar,
+    lastLoginAt: new Date().toISOString(),
+  };
+}
+
+function readLocalAccounts(): LocalDemoAccount[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_ACCOUNTS_KEY);
+    return raw ? (JSON.parse(raw) as LocalDemoAccount[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalAccounts(accounts: LocalDemoAccount[]) {
+  localStorage.setItem(LOCAL_ACCOUNTS_KEY, JSON.stringify(accounts));
+}
+
+function isBackendMissing(res: { ok: boolean; status: number; networkError?: boolean; error?: string }): boolean {
+  if (res.ok) return false;
+  return Boolean(
+    res.networkError ||
+      res.status === 0 ||
+      res.status === 404 ||
+      res.status === 405 ||
+      res.error?.includes('invalid response')
+  );
+}
+
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -247,6 +309,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
       } else {
         setBackendConnected(false);
+        try {
+          const savedSession = localStorage.getItem(LOCAL_SESSION_KEY);
+          if (savedSession) {
+            const parsed = JSON.parse(savedSession) as AuthUser;
+            if (parsed?.id && parsed?.role) {
+              setCurrentUser(parsed);
+              setUserRole(parsed.role);
+            }
+          }
+        } catch {
+          localStorage.removeItem(LOCAL_SESSION_KEY);
+        }
       }
     }
 
@@ -768,13 +842,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const login = async (email: string, password: string): Promise<{ ok: boolean; error?: string }> => {
+    const normalizedEmail = email.trim().toLowerCase();
     const res = await apiRequest<{ token: string; user: AuthUser }>('/api/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email: normalizedEmail, password }),
     });
 
     if (res.ok && res.data) {
       setBackendConnected(true);
+      localStorage.removeItem(LOCAL_SESSION_KEY);
       setAuthToken(res.data.token);
       applySignedInSession(res.data.user);
       addToast({
@@ -785,8 +861,43 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return { ok: true };
     }
 
-    if (res.networkError) setBackendConnected(false);
-    return { ok: false, error: res.error || 'Could not sign in. Check that the backend is running.' };
+    // Automatic browser-only fallback when hosted on static GitHub Pages without a backend
+    if (isBackendMissing(res)) {
+      setBackendConnected(false);
+      let matchedUser: AuthUser | null = null;
+      if (normalizedEmail === initialVolunteerProfile.email.toLowerCase() && password === 'volunteer123') {
+        matchedUser = getDemoUser('volunteer');
+      } else if (normalizedEmail === 'coordinator@pehchaanstreetschool.org' && password === 'ngo123') {
+        matchedUser = getDemoUser('ngo');
+      } else {
+        const accounts = readLocalAccounts();
+        const found = accounts.find(a => a.user.email.toLowerCase() === normalizedEmail);
+        if (found) {
+          const hash = await sha256Hex(password);
+          if (hash === found.passwordHash) {
+            matchedUser = { ...found.user, lastLoginAt: new Date().toISOString() };
+          }
+        }
+      }
+
+      if (matchedUser) {
+        localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(matchedUser));
+        applySignedInSession(matchedUser);
+        addToast({
+          type: 'success',
+          title: `Welcome back, ${matchedUser.name}!`,
+          message: 'Signed in locally (GitHub Pages mode). Your changes save in this browser.'
+        });
+        return { ok: true };
+      }
+
+      return {
+        ok: false,
+        error: 'Invalid email or password. Use the 1-click demo buttons or create a new account.'
+      };
+    }
+
+    return { ok: false, error: res.error || 'Could not sign in. Check your credentials.' };
   };
 
   const register = async (payload: {
@@ -795,13 +906,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     password: string;
     role: 'volunteer' | 'ngo';
   }): Promise<{ ok: boolean; error?: string }> => {
+    const normalizedEmail = payload.email.trim().toLowerCase();
     const res = await apiRequest<{ token: string; user: AuthUser }>('/api/auth/register', {
       method: 'POST',
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ ...payload, email: normalizedEmail }),
     });
 
     if (res.ok && res.data) {
       setBackendConnected(true);
+      localStorage.removeItem(LOCAL_SESSION_KEY);
       setAuthToken(res.data.token);
       applySignedInSession(res.data.user);
       triggerConfettiCelebration();
@@ -813,8 +926,45 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return { ok: true };
     }
 
-    if (res.networkError) setBackendConnected(false);
-    return { ok: false, error: res.error || 'Could not create account. Check that the backend is running.' };
+    // Automatic browser-only fallback when hosted on static GitHub Pages without a backend
+    if (isBackendMissing(res)) {
+      setBackendConnected(false);
+      const name = payload.name.trim();
+      if (!name) return { ok: false, error: 'Please enter your full name.' };
+      if (!normalizedEmail.includes('@')) return { ok: false, error: 'Please enter a valid email address.' };
+      if (payload.password.length < 6) return { ok: false, error: 'Password must be at least 6 characters.' };
+
+      const accounts = readLocalAccounts();
+      if (
+        normalizedEmail === initialVolunteerProfile.email.toLowerCase() ||
+        normalizedEmail === 'coordinator@pehchaanstreetschool.org' ||
+        accounts.some(a => a.user.email.toLowerCase() === normalizedEmail)
+      ) {
+        return { ok: false, error: 'An account with this email already exists in this browser. Please sign in.' };
+      }
+
+      const newUser: AuthUser = {
+        id: `local-${Date.now()}`,
+        name,
+        email: normalizedEmail,
+        role: payload.role,
+        avatar: payload.role === 'ngo' ? initialNGOs[0]?.logo : initialVolunteerProfile.avatar,
+        lastLoginAt: new Date().toISOString(),
+      };
+      const passwordHash = await sha256Hex(payload.password);
+      saveLocalAccounts([{ user: newUser, passwordHash }, ...accounts]);
+      localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(newUser));
+      applySignedInSession(newUser);
+      triggerConfettiCelebration();
+      addToast({
+        type: 'success',
+        title: 'Account Created & Signed In!',
+        message: `Welcome to VolunteerMatch AI, ${newUser.name}. Saved in this browser.`
+      });
+      return { ok: true };
+    }
+
+    return { ok: false, error: res.error || 'Could not create account.' };
   };
 
   const loginWithDemo = async (role: 'volunteer' | 'ngo') => {
@@ -825,6 +975,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     if (res.ok && res.data) {
       setBackendConnected(true);
+      localStorage.removeItem(LOCAL_SESSION_KEY);
       setAuthToken(res.data.token);
       applySignedInSession(res.data.user);
       addToast({
@@ -835,17 +986,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return;
     }
 
+    // Automatic browser-only fallback when hosted on static GitHub Pages without a backend
     setBackendConnected(false);
+    const demoUser = getDemoUser(role);
+    localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(demoUser));
+    applySignedInSession(demoUser);
     addToast({
-      type: 'warning',
-      title: 'Backend unavailable',
-      message: res.error || 'Start the backend API and try again.'
+      type: 'success',
+      title: `Signed in as ${demoUser.name}`,
+      message: `${role === 'ngo' ? 'NGO Coordinator' : 'Volunteer'} demo active — all changes save in this browser.`
     });
   };
 
   const logout = async () => {
-    await apiRequest('/api/auth/logout', { method: 'POST' });
+    if (backendConnected) {
+      await apiRequest('/api/auth/logout', { method: 'POST' });
+    }
     setAuthToken(null);
+    localStorage.removeItem(LOCAL_SESSION_KEY);
     setCurrentUser(null);
     setAiAssistantOpen(false);
     addToast({

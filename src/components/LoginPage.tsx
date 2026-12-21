@@ -428,9 +428,9 @@ export const LoginPage: React.FC = () => {
               <div className="relative pt-4 border-t border-emerald-100 dark:border-slate-800 space-y-2.5">
                 <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">
                   <span className="font-bold uppercase tracking-wider whitespace-nowrap">Instant Demo Access</span>
-                  <span className={`text-[10px] font-semibold flex items-center gap-1 whitespace-nowrap ${backendConnected ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>
-                    <span className={`w-1.5 h-1.5 rounded-full ${backendConnected ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`} />
-                    {backendConnected ? 'API Live' : 'Local Session'}
+                  <span className="text-[10px] font-semibold flex items-center gap-1 whitespace-nowrap text-emerald-600 dark:text-emerald-400">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    {backendConnected ? 'API Live' : 'Ready (Browser Mode)'}
                   </span>
                 </div>
 
