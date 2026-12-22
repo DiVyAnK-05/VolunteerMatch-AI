@@ -64,7 +64,7 @@ export const PassportView: React.FC = () => {
   return (
     <div className="space-y-8 pb-16">
       {/* Passport Profile Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#f0faf6] via-[#e4f5ee] to-[#d9f0f4] dark:from-slate-900 dark:via-emerald-950 dark:to-slate-900 text-slate-900 dark:text-white p-6 sm:p-10 border border-emerald-200 dark:border-emerald-500/20 shadow-sm dark:shadow-xl">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#fff5f8] via-[#ffe4ee] to-[#ffd6e7] dark:from-slate-900 dark:via-emerald-950 dark:to-slate-900 text-slate-900 dark:text-white p-6 sm:p-10 border border-pink-200 dark:border-emerald-500/20 shadow-sm dark:shadow-xl">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-center gap-5">
             <div className="relative">

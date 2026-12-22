@@ -53,7 +53,7 @@ const MainApp: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f4f9f7] dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-[#fff0f5] dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200">
       {/* Sticky Navigation */}
       <Navbar onOpenProfile={() => setIsProfileModalOpen(true)} />
 
@@ -98,7 +98,7 @@ const MainApp: React.FC = () => {
       <ToastContainer />
 
       {/* Modern Footer */}
-      <footer className="mt-auto bg-[#e8f5ef] dark:bg-slate-900 text-slate-600 dark:text-slate-400 text-xs border-t border-emerald-200 dark:border-slate-800 transition-colors duration-200">
+      <footer className="mt-auto bg-[#ffe4ee] dark:bg-slate-900 text-slate-600 dark:text-slate-400 text-xs border-t border-pink-200 dark:border-slate-800 transition-colors duration-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
             <div className="space-y-3 md:col-span-1">

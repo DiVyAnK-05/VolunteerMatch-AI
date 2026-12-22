@@ -146,7 +146,7 @@ export const TaskBoardView: React.FC = () => {
           return (
             <div
               key={col.id}
-              className="bg-[#e8f5ef]/70 dark:bg-slate-900/60 rounded-2xl p-4 border border-emerald-200/80 dark:border-slate-800 flex flex-col min-h-[500px]"
+              className="bg-[#ffe4ee]/60 dark:bg-slate-900/60 rounded-2xl p-4 border border-pink-200/80 dark:border-slate-800 flex flex-col min-h-[500px]"
             >
               {/* Column Header */}
               <div className="flex items-center justify-between mb-3 pb-2 border-b border-emerald-200/80 dark:border-slate-800">

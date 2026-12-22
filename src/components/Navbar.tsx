@@ -57,15 +57,15 @@ export const Navbar: React.FC<Props> = ({ onOpenProfile }) => {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#f9fdfb]/95 dark:bg-slate-900/90 backdrop-blur-md border-b border-emerald-200 dark:border-slate-800 shadow-xs transition-colors duration-200">
+    <header className="sticky top-0 z-40 bg-[#fff9fb]/95 dark:bg-slate-900/90 backdrop-blur-md border-b border-pink-200 dark:border-slate-800 shadow-xs transition-colors duration-200">
       {/* Top Banner Bar for Role & AI notice */}
-      <div className="bg-gradient-to-r from-[#d8f3e8] via-[#e6f7f0] to-[#d9f1f4] dark:from-slate-900 dark:via-emerald-950/40 dark:to-slate-900 border-b border-emerald-200 dark:border-slate-800 text-emerald-950 dark:text-slate-200 text-xs px-3 sm:px-6 lg:px-8 py-1.5">
+      <div className="bg-gradient-to-r from-[#ffd6e7] via-[#ffe4ee] to-[#ffd1e3] dark:from-slate-900 dark:via-pink-950/30 dark:to-slate-900 border-b border-pink-200 dark:border-slate-800 text-pink-950 dark:text-slate-200 text-xs px-3 sm:px-6 lg:px-8 py-1.5">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span className="bg-white/85 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider text-[10px] whitespace-nowrap shrink-0">
               AI Engine Active
             </span>
-            <span className="hidden md:inline text-emerald-900/80 dark:text-slate-300 truncate">
+            <span className="hidden md:inline text-pink-900/80 dark:text-slate-300 truncate">
               Matching volunteer skills, causes, and availability with verified community impact.
             </span>
           </div>
@@ -82,7 +82,7 @@ export const Navbar: React.FC<Props> = ({ onOpenProfile }) => {
                 className={`px-2 py-0.5 rounded-md transition-all flex items-center gap-1 whitespace-nowrap cursor-pointer ${
                   userRole === 'volunteer'
                     ? 'bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-xs font-bold'
-                    : 'text-emerald-900/75 dark:text-slate-300 hover:text-emerald-950 dark:hover:text-white'
+                    : 'text-pink-900/75 dark:text-slate-300 hover:text-pink-950 dark:hover:text-white'
                 }`}
               >
                 <UserCheck className="w-3 h-3 shrink-0" />
@@ -97,7 +97,7 @@ export const Navbar: React.FC<Props> = ({ onOpenProfile }) => {
                 className={`px-2 py-0.5 rounded-md transition-all flex items-center gap-1 whitespace-nowrap cursor-pointer ${
                   userRole === 'ngo'
                     ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs font-bold'
-                    : 'text-emerald-900/75 dark:text-slate-300 hover:text-emerald-950 dark:hover:text-white'
+                    : 'text-pink-900/75 dark:text-slate-300 hover:text-pink-950 dark:hover:text-white'
                 }`}
               >
                 <Building2 className="w-3 h-3 shrink-0" />
@@ -109,7 +109,7 @@ export const Navbar: React.FC<Props> = ({ onOpenProfile }) => {
               type="button"
               onClick={resetToDemoData}
               title="Reset to fresh demo seed data"
-              className="hidden sm:flex text-emerald-900/70 dark:text-slate-400 hover:text-emerald-950 dark:hover:text-white items-center gap-1 text-[11px] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:flex text-pink-900/70 dark:text-slate-400 hover:text-pink-950 dark:hover:text-white items-center gap-1 text-[11px] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
               <span className="hidden lg:inline">Reset Demo</span>
@@ -266,7 +266,7 @@ export const Navbar: React.FC<Props> = ({ onOpenProfile }) => {
       {/* Expandable Mobile Menu Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-emerald-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-4 space-y-3 shadow-lg">
-          <div className="flex items-center justify-between p-3 rounded-2xl bg-[#f0faf6] dark:bg-slate-800/80 border border-emerald-200 dark:border-slate-700">
+          <div className="flex items-center justify-between p-3 rounded-2xl bg-[#fff5f8] dark:bg-slate-800/80 border border-pink-200 dark:border-slate-700">
             <div className="flex items-center gap-3 min-w-0">
               <img
                 src={currentUser?.avatar || volunteerProfile.avatar}

@@ -79,8 +79,8 @@ export const InteractiveNetworkCanvas: React.FC<Props> = ({ dark = false }) => {
     const drawFrame = (time: number) => {
       ctx.clearRect(0, 0, width, height);
 
-      const nodeColor = dark ? '52, 211, 153' : '16, 185, 129';
-      const lineColor = dark ? '45, 212, 191' : '13, 148, 136';
+      const nodeColor = dark ? '249, 128, 167' : '244, 114, 182';
+      const lineColor = dark ? '251, 207, 232' : '236, 72, 153';
       const maxLinkDist = 145;
       const pointerDist = 175;
 

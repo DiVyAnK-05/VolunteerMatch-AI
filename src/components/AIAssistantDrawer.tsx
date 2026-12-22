@@ -145,7 +145,7 @@ export const AIAssistantDrawer: React.FC<Props> = ({ onSelectOpportunity }) => {
   return (
     <div className="fixed inset-y-0 right-0 z-50 w-full sm:w-[440px] bg-white dark:bg-slate-900 shadow-2xl border-l border-emerald-200 dark:border-slate-800 flex flex-col animate-in slide-in-from-right duration-300">
       {/* Drawer Header */}
-      <div className="p-4 bg-gradient-to-r from-[#f0faf6] to-[#e4f5ee] dark:from-slate-950 dark:via-emerald-950 dark:to-slate-900 text-slate-900 dark:text-white flex items-center justify-between border-b border-emerald-200 dark:border-emerald-500/20">
+      <div className="p-4 bg-gradient-to-r from-[#fff5f8] to-[#ffe4ee] dark:from-slate-950 dark:via-emerald-950 dark:to-slate-900 text-slate-900 dark:text-white flex items-center justify-between border-b border-pink-200 dark:border-emerald-500/20">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md">
             <Bot className="w-5 h-5" />
@@ -168,7 +168,7 @@ export const AIAssistantDrawer: React.FC<Props> = ({ onSelectOpportunity }) => {
       </div>
 
       {/* Messages Scroll Area */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#f4f9f7] dark:bg-slate-950">
+      <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#fff5f8] dark:bg-slate-950">
         {messages.map(msg => (
           <div
             key={msg.id}

@@ -153,7 +153,7 @@ export const NGOHubView: React.FC = () => {
   return (
     <div className="space-y-8 pb-16">
       {/* NGO Header & Switcher */}
-      <div className="bg-gradient-to-r from-[#f0faf6] via-[#e4f5ee] to-[#d9f0f4] dark:from-slate-900 dark:via-slate-900 dark:to-slate-900 rounded-3xl p-6 sm:p-8 border border-emerald-200 dark:border-slate-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-gradient-to-r from-[#fff5f8] via-[#ffe4ee] to-[#ffd6e7] dark:from-slate-900 dark:via-slate-900 dark:to-slate-900 rounded-3xl p-6 sm:p-8 border border-pink-200 dark:border-slate-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex items-center gap-4">
           <img
             src={currentNGO.logo}

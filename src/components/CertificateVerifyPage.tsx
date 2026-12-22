@@ -50,7 +50,7 @@ export const CertificateVerifyPage: React.FC<Props> = ({ code, onBack }) => {
   }, [code]);
 
   return (
-    <div className="min-h-screen bg-[#f4f9f7] dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col items-center justify-center p-4 sm:p-6">
+    <div className="min-h-screen bg-[#fff0f5] dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col items-center justify-center p-4 sm:p-6">
       <div className="max-w-xl w-full bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-emerald-200 dark:border-slate-800 p-6 sm:p-10 space-y-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -76,7 +76,7 @@ export const CertificateVerifyPage: React.FC<Props> = ({ code, onBack }) => {
           </button>
         </div>
 
-        <div className="p-3 rounded-xl bg-[#f0faf6] dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 text-xs flex items-center justify-between">
+        <div className="p-3 rounded-xl bg-[#fff5f8] dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs flex items-center justify-between">
           <span className="text-slate-500 dark:text-slate-400 font-medium">Verification Code</span>
           <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300">{code}</span>
         </div>

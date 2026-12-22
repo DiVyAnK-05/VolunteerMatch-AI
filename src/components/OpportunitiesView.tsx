@@ -111,9 +111,9 @@ export const OpportunitiesView: React.FC<Props> = ({
   return (
     <div className="space-y-8 pb-16">
       {/* Hero AI Search Section */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#f0faf6] via-[#e4f5ee] to-[#d9f0f4] dark:from-slate-900 dark:via-emerald-950 dark:to-slate-900 text-slate-900 dark:text-white p-5 sm:p-8 lg:p-10 shadow-sm dark:shadow-xl border border-emerald-200 dark:border-emerald-500/20">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-300/20 dark:bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-sky-300/20 dark:bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#fff5f8] via-[#ffe4ee] to-[#ffd6e7] dark:from-slate-900 dark:via-emerald-950 dark:to-slate-900 text-slate-900 dark:text-white p-5 sm:p-8 lg:p-10 shadow-sm dark:shadow-xl border border-pink-200 dark:border-emerald-500/20">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-pink-300/25 dark:bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-rose-300/25 dark:bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
           <div className="lg:col-span-8 min-w-0">
@@ -196,19 +196,19 @@ export const OpportunitiesView: React.FC<Props> = ({
               </div>
 
               <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="bg-[#f0faf6] dark:bg-slate-800/80 border border-emerald-100 dark:border-slate-700 rounded-xl p-2.5">
+                <div className="bg-[#fff5f8] dark:bg-slate-800/80 border border-pink-100 dark:border-slate-700 rounded-xl p-2.5">
                   <div className="text-lg sm:text-xl font-black text-emerald-600 dark:text-emerald-400">
                     {scoredOpportunities[0]?.breakdown.overallScore ?? 0}%
                   </div>
                   <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Top Match</div>
                 </div>
-                <div className="bg-[#f0faf6] dark:bg-slate-800/80 border border-emerald-100 dark:border-slate-700 rounded-xl p-2.5">
+                <div className="bg-[#fff5f8] dark:bg-slate-800/80 border border-pink-100 dark:border-slate-700 rounded-xl p-2.5">
                   <div className="text-lg sm:text-xl font-black text-teal-600 dark:text-teal-300">
                     {opportunities.length}
                   </div>
                   <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Open Roles</div>
                 </div>
-                <div className="bg-[#f0faf6] dark:bg-slate-800/80 border border-emerald-100 dark:border-slate-700 rounded-xl p-2.5">
+                <div className="bg-[#fff5f8] dark:bg-slate-800/80 border border-pink-100 dark:border-slate-700 rounded-xl p-2.5">
                   <div className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
                     {volunteerProfile.verifiedHours}h
                   </div>

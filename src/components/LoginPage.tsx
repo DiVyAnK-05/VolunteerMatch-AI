@@ -103,16 +103,16 @@ export const LoginPage: React.FC = () => {
   ];
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-[#f4f9f7] dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200 overflow-x-hidden">
+    <div className="relative min-h-screen flex flex-col bg-[#fff0f5] dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200 overflow-x-hidden">
       {/* Interactive Constellation Network + Ambient Orbs */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div className="absolute -top-28 -left-24 w-80 sm:w-[28rem] h-80 sm:h-[28rem] rounded-full bg-emerald-300/25 dark:bg-emerald-500/10 blur-3xl animate-float-alt" />
-        <div className="absolute -bottom-32 -right-20 w-80 sm:w-[28rem] h-80 sm:h-[28rem] rounded-full bg-sky-300/25 dark:bg-teal-500/10 blur-3xl animate-float-slow" />
+        <div className="absolute -top-28 -left-24 w-80 sm:w-[28rem] h-80 sm:h-[28rem] rounded-full bg-pink-300/25 dark:bg-pink-500/10 blur-3xl animate-float-alt" />
+        <div className="absolute -bottom-32 -right-20 w-80 sm:w-[28rem] h-80 sm:h-[28rem] rounded-full bg-rose-300/25 dark:bg-rose-500/10 blur-3xl animate-float-slow" />
         <InteractiveNetworkCanvas dark={theme === 'dark'} />
       </div>
 
       {/* Top Bar */}
-      <header className="relative z-10 w-full border-b border-emerald-200/80 dark:border-slate-800 bg-[#f9fdfb]/85 dark:bg-slate-900/80 backdrop-blur-md">
+      <header className="relative z-10 w-full border-b border-pink-200/80 dark:border-slate-800 bg-[#fff9fb]/85 dark:bg-slate-900/80 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 shrink-0">
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
@@ -243,12 +243,12 @@ export const LoginPage: React.FC = () => {
                 className="pointer-events-none absolute inset-0 transition-opacity duration-300"
                 style={{
                   opacity: spotlight.active ? 1 : 0,
-                  background: `radial-gradient(360px circle at ${spotlight.x}% ${spotlight.y}%, rgba(16, 185, 129, ${theme === 'dark' ? '0.12' : '0.08'}), transparent 60%)`,
+                  background: `radial-gradient(360px circle at ${spotlight.x}% ${spotlight.y}%, rgba(244, 114, 182, ${theme === 'dark' ? '0.14' : '0.10'}), transparent 60%)`,
                 }}
               />
 
               {/* Animated Mode Switch Tabs */}
-              <div className="relative flex bg-[#eef7f3] dark:bg-slate-800 p-1 rounded-2xl border border-emerald-200/80 dark:border-slate-700">
+              <div className="relative flex bg-[#fff0f5] dark:bg-slate-800 p-1 rounded-2xl border border-pink-200/80 dark:border-slate-700">
                 <div
                   aria-hidden="true"
                   className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-xl bg-white dark:bg-slate-700 shadow-xs transition-transform duration-300 ease-out ${
@@ -439,7 +439,7 @@ export const LoginPage: React.FC = () => {
                     type="button"
                     disabled={isSubmitting}
                     onClick={() => handleDemoFill('volunteer')}
-                    className="p-2.5 rounded-xl border border-emerald-200 dark:border-slate-700 bg-[#f0faf6] dark:bg-slate-800/80 hover:bg-emerald-100/70 dark:hover:bg-slate-800 hover:-translate-y-0.5 text-left transition-all cursor-pointer group"
+                    className="p-2.5 rounded-xl border border-emerald-200 dark:border-slate-700 bg-[#fff5f8] dark:bg-slate-800/80 hover:bg-pink-100/70 dark:hover:bg-slate-800 hover:-translate-y-0.5 text-left transition-all cursor-pointer group"
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
@@ -457,7 +457,7 @@ export const LoginPage: React.FC = () => {
                     type="button"
                     disabled={isSubmitting}
                     onClick={() => handleDemoFill('ngo')}
-                    className="p-2.5 rounded-xl border border-emerald-200 dark:border-slate-700 bg-[#f0faf6] dark:bg-slate-800/80 hover:bg-emerald-100/70 dark:hover:bg-slate-800 hover:-translate-y-0.5 text-left transition-all cursor-pointer group"
+                    className="p-2.5 rounded-xl border border-emerald-200 dark:border-slate-700 bg-[#fff5f8] dark:bg-slate-800/80 hover:bg-pink-100/70 dark:hover:bg-slate-800 hover:-translate-y-0.5 text-left transition-all cursor-pointer group"
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
