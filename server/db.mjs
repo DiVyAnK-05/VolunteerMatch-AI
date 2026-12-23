@@ -30,6 +30,15 @@ function createDefaultUsers() {
       avatar: ngo.logo,
       lastLoginAt: new Date().toISOString(),
     },
+    {
+      id: 'admin-platform-01',
+      name: 'Platform Admin',
+      email: 'admin@volunteermatch.ai',
+      passwordHash: hashPassword('admin123'),
+      role: 'admin',
+      avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=250&auto=format&fit=crop&q=80',
+      lastLoginAt: new Date().toISOString(),
+    },
   ];
 }
 
@@ -56,7 +65,23 @@ export function readDb() {
     return ensureDb();
   }
   const raw = fs.readFileSync(DB_PATH, 'utf8');
-  return JSON.parse(raw);
+  const parsed = JSON.parse(raw);
+  let migrated = false;
+  if (!Array.isArray(parsed.complaints)) {
+    parsed.complaints = createInitialSeedData().complaints;
+    migrated = true;
+  }
+  if (Array.isArray(parsed.users) && !parsed.users.some(u => u.role === 'admin')) {
+    const admin = createDefaultUsers().find(u => u.role === 'admin');
+    if (admin) {
+      parsed.users.push(admin);
+      migrated = true;
+    }
+  }
+  if (migrated) {
+    writeDb(parsed);
+  }
+  return parsed;
 }
 
 export function writeDb(data) {

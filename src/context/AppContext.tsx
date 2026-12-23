@@ -11,7 +11,10 @@ import {
   FeedbackReview, 
   Certificate,
   TaskStatus,
-  AuthUser
+  AuthUser,
+  UserRole,
+  ComplaintTicket,
+  ComplaintStatus
 } from '../types';
 import { 
   initialVolunteerProfile, 
@@ -22,7 +25,8 @@ import {
   initialParticipationHistory, 
   initialReviews, 
   initialCertificates, 
-  initialApplications 
+  initialApplications,
+  initialComplaints
 } from '../data/seedData';
 import { calculateCompatibilityScore } from '../utils/aiMatcher';
 import { apiRequest, getAuthToken, setAuthToken } from '../utils/api';
@@ -36,8 +40,8 @@ interface ToastNotification {
 
 interface AppContextType {
   // Personas & Navigation
-  userRole: 'volunteer' | 'ngo';
-  setUserRole: (role: 'volunteer' | 'ngo') => void;
+  userRole: UserRole;
+  setUserRole: (role: UserRole) => void;
   activeTab: string;
   setActiveTab: (tab: string) => void;
   selectedNGOId: string;
@@ -94,6 +98,14 @@ interface AppContextType {
   setTheme: (theme: 'light' | 'dark') => void;
   toggleTheme: () => void;
 
+  // Admin & Complaints
+  complaints: ComplaintTicket[];
+  submitComplaint: (ticket: Omit<ComplaintTicket, 'id' | 'status' | 'createdAt' | 'updatedAt'>) => void;
+  updateComplaintStatus: (ticketId: string, status: ComplaintStatus, adminNote?: string) => void;
+  toggleNGOVerification: (ngoId: string, verified?: boolean) => void;
+  reportIssueOpen: boolean;
+  setReportIssueOpen: (open: boolean) => void;
+
   // Authentication & Backend Status
   currentUser: AuthUser | null;
   backendConnected: boolean;
@@ -113,7 +125,7 @@ interface AppContextType {
     fcraRegistrationNo?: string;
     registration12A?: string;
   }) => Promise<{ ok: boolean; error?: string }>;
-  loginWithDemo: (role: 'volunteer' | 'ngo') => Promise<void>;
+  loginWithDemo: (role: UserRole) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -133,7 +145,17 @@ async function sha256Hex(input: string): Promise<string> {
     .join('');
 }
 
-function getDemoUser(role: 'volunteer' | 'ngo'): AuthUser {
+function getDemoUser(role: UserRole): AuthUser {
+  if (role === 'admin') {
+    return {
+      id: 'admin-platform-01',
+      name: 'Platform Admin',
+      email: 'admin@volunteermatch.ai',
+      role: 'admin',
+      avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=250&auto=format&fit=crop&q=80',
+      lastLoginAt: new Date().toISOString(),
+    };
+  }
   const ngo = initialNGOs[1] || initialNGOs[0];
   if (role === 'ngo') {
     return {
@@ -183,10 +205,11 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // Navigation & Role
-  const [userRole, setUserRole] = useState<'volunteer' | 'ngo'>(() => {
-    return (localStorage.getItem('vm_role') as 'volunteer' | 'ngo') || 'volunteer';
+  const [userRole, setUserRole] = useState<UserRole>(() => {
+    const saved = localStorage.getItem('vm_role');
+    return saved === 'ngo' || saved === 'admin' ? saved : 'volunteer';
   });
-  const VALID_TABS = new Set(['opportunities', 'schedule', 'tasks', 'passport', 'ngo-hub', 'reviews']);
+  const VALID_TABS = new Set(['opportunities', 'schedule', 'tasks', 'passport', 'ngo-hub', 'reviews', 'admin']);
   const [activeTab, setActiveTabState] = useState<string>(() => {
     const hash = window.location.hash.replace(/^#/, '');
     return VALID_TABS.has(hash) ? hash : 'opportunities';
@@ -259,7 +282,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return saved ? JSON.parse(saved) : initialCertificates;
   });
 
+  const [complaints, setComplaints] = useState<ComplaintTicket[]>(() => {
+    const saved = localStorage.getItem('vm_complaints');
+    return saved ? JSON.parse(saved) : initialComplaints;
+  });
+
   // UI state
+  const [reportIssueOpen, setReportIssueOpen] = useState(false);
   const [aiAssistantOpen, setAiAssistantOpen] = useState(false);
   const [selectedOpportunityForModal, setSelectedOpportunityForModal] = useState<Opportunity | null>(null);
   const [selectedCertificate, setSelectedCertificate] = useState<Certificate | null>(null);
@@ -294,6 +323,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         participationHistory: ParticipationRecord[];
         reviews: FeedbackReview[];
         certificates: Certificate[];
+        complaints?: ComplaintTicket[];
       }>('/api/bootstrap');
 
       if (!active) return;
@@ -309,6 +339,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setParticipationHistory(bootRes.data.participationHistory);
         setReviews(bootRes.data.reviews);
         setCertificates(bootRes.data.certificates);
+        if (Array.isArray(bootRes.data.complaints)) {
+          setComplaints(bootRes.data.complaints);
+        }
 
         if (getAuthToken()) {
           const meRes = await apiRequest<{ user: AuthUser }>('/api/auth/me');
@@ -398,6 +431,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     localStorage.setItem('vm_certificates', JSON.stringify(certificates));
   }, [certificates]);
+
+  useEffect(() => {
+    localStorage.setItem('vm_complaints', JSON.stringify(complaints));
+  }, [complaints]);
 
   // Toast Helper
   const addToast = (toast: Omit<ToastNotification, 'id'>) => {
@@ -843,10 +880,88 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return cert;
   };
 
+  const submitComplaint = (ticketData: Omit<ComplaintTicket, 'id' | 'status' | 'createdAt' | 'updatedAt'>) => {
+    const today = new Date().toISOString().split('T')[0];
+    const newTicket: ComplaintTicket = {
+      ...ticketData,
+      id: `cmp-${Date.now()}`,
+      status: 'open',
+      createdAt: today,
+      updatedAt: today,
+    };
+    setComplaints(prev => [newTicket, ...prev]);
+    void apiRequest('/api/complaints', {
+      method: 'POST',
+      body: JSON.stringify(newTicket),
+    });
+    addToast({
+      type: 'success',
+      title: 'Issue Reported to Admin',
+      message: `Ticket "${newTicket.subject}" has been logged for review.`,
+    });
+  };
+
+  const updateComplaintStatus = (ticketId: string, status: ComplaintStatus, adminNote?: string) => {
+    const today = new Date().toISOString().split('T')[0];
+    setComplaints(prev =>
+      prev.map(c =>
+        c.id === ticketId
+          ? {
+              ...c,
+              status,
+              ...(typeof adminNote === 'string' ? { adminNote } : {}),
+              updatedAt: today,
+            }
+          : c
+      )
+    );
+    void apiRequest(`/api/complaints/${ticketId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status, adminNote }),
+    });
+    addToast({
+      type: 'success',
+      title: 'Ticket Updated',
+      message: `Complaint marked as ${status}.`,
+    });
+  };
+
+  const toggleNGOVerification = (ngoId: string, verified?: boolean) => {
+    let nextState = true;
+    setNgos(prev =>
+      prev.map(n => {
+        if (n.id !== ngoId) return n;
+        nextState = typeof verified === 'boolean' ? verified : !n.verified;
+        return {
+          ...n,
+          verified: nextState,
+          taxExemption: nextState && n.registration12A ? '12A Verified' : n.taxExemption,
+        };
+      })
+    );
+    setOpportunities(prev =>
+      prev.map(o => (o.ngoId === ngoId ? { ...o, ngoVerified: nextState } : o))
+    );
+    void apiRequest(`/api/ngos/${ngoId}/verify`, {
+      method: 'PATCH',
+      body: JSON.stringify({ verified: nextState }),
+    });
+    if (nextState) triggerConfettiCelebration();
+    addToast({
+      type: nextState ? 'success' : 'info',
+      title: nextState ? 'NGO Verified!' : 'Verification Revoked',
+      message: nextState
+        ? 'Organization badge updated to Verified across all listings.'
+        : 'Organization returned to Pending Verification.',
+    });
+  };
+
   const applySignedInSession = (user: AuthUser) => {
     setCurrentUser(user);
     setUserRole(user.role);
-    if (user.role === 'ngo') {
+    if (user.role === 'admin') {
+      setActiveTab('admin');
+    } else if (user.role === 'ngo') {
       setActiveTab('ngo-hub');
     } else {
       setActiveTab('opportunities');
@@ -887,6 +1002,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         matchedUser = getDemoUser('volunteer');
       } else if (normalizedEmail === 'coordinator@pehchaanstreetschool.org' && password === 'ngo123') {
         matchedUser = getDemoUser('ngo');
+      } else if (normalizedEmail === 'admin@volunteermatch.ai' && password === 'admin123') {
+        matchedUser = getDemoUser('admin');
       } else {
         const accounts = readLocalAccounts();
         const found = accounts.find(a => a.user.email.toLowerCase() === normalizedEmail);
@@ -1082,7 +1199,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return { ok: false, error: res.error || 'Could not create account.' };
   };
 
-  const loginWithDemo = async (role: 'volunteer' | 'ngo') => {
+  const loginWithDemo = async (role: UserRole) => {
     const res = await apiRequest<{ token: string; user: AuthUser }>('/api/auth/demo', {
       method: 'POST',
       body: JSON.stringify({ role }),
@@ -1096,7 +1213,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addToast({
         type: 'success',
         title: `Signed in as ${res.data.user.name}`,
-        message: `Live ${role === 'ngo' ? 'NGO Coordinator' : 'Volunteer'} session active.`
+        message: `Live ${role === 'admin' ? 'Admin Portal' : role === 'ngo' ? 'NGO Coordinator' : 'Volunteer'} session active.`
       });
       return;
     }
@@ -1109,7 +1226,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     addToast({
       type: 'success',
       title: `Signed in as ${demoUser.name}`,
-      message: `${role === 'ngo' ? 'NGO Coordinator' : 'Volunteer'} demo active — all changes save in this browser.`
+      message: `${role === 'admin' ? 'Admin Portal' : role === 'ngo' ? 'NGO Coordinator' : 'Volunteer'} demo active — all changes save in this browser.`
     });
   };
 
@@ -1140,6 +1257,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setParticipationHistory(initialParticipationHistory);
     setReviews(initialReviews);
     setCertificates(initialCertificates);
+    setComplaints(initialComplaints);
+    setNgos(initialNGOs);
     setUserRole('volunteer');
     addToast({
       type: 'info',
@@ -1182,6 +1301,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         generateCertificate,
         selectedCertificate,
         setSelectedCertificate,
+        complaints,
+        submitComplaint,
+        updateComplaintStatus,
+        toggleNGOVerification,
+        reportIssueOpen,
+        setReportIssueOpen,
         aiAssistantOpen,
         setAiAssistantOpen,
         selectedOpportunityForModal,

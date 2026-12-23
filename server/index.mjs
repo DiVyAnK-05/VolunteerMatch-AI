@@ -169,6 +169,7 @@ function getPublicState(db) {
     participationHistory: db.participationHistory,
     reviews: db.reviews,
     certificates: db.certificates,
+    complaints: db.complaints || [],
   };
 }
 
@@ -360,7 +361,7 @@ const server = http.createServer(async (req, res) => {
     // Auth: 1-Click Demo Login
     if (req.method === 'POST' && pathname === '/api/auth/demo') {
       const body = await readBody(req);
-      const role = body.role === 'ngo' ? 'ngo' : 'volunteer';
+      const role = body.role === 'ngo' ? 'ngo' : body.role === 'admin' ? 'admin' : 'volunteer';
       const db = readDb();
       const user = db.users.find(u => u.role === role) || db.users[0];
       if (!user) {
@@ -704,6 +705,93 @@ const server = http.createServer(async (req, res) => {
       db.certificates = [cert, ...db.certificates.filter(c => c.id !== cert.id)];
       writeDb(db);
       sendJson(req, res, 201, { certificate: cert, certificates: db.certificates });
+      return;
+    }
+
+    // NGO Verification Toggle (Admin)
+    if (req.method === 'PATCH' && pathname.startsWith('/api/ngos/') && pathname.endsWith('/verify')) {
+      if (!requireAuth(req, res)) return;
+      const parts = pathname.split('/');
+      const ngoId = parts[3];
+      const { verified } = await readBody(req);
+      const db = readDb();
+      let updatedNgo = null;
+      db.ngos = db.ngos.map(n => {
+        if (n.id !== ngoId) return n;
+        const nextVerified = typeof verified === 'boolean' ? verified : !n.verified;
+        updatedNgo = {
+          ...n,
+          verified: nextVerified,
+          taxExemption: nextVerified && n.registration12A ? '12A Verified' : n.taxExemption,
+        };
+        return updatedNgo;
+      });
+      if (updatedNgo) {
+        db.opportunities = db.opportunities.map(o =>
+          o.ngoId === ngoId ? { ...o, ngoVerified: updatedNgo.verified } : o
+        );
+      }
+      writeDb(db);
+      sendJson(req, res, 200, { ngo: updatedNgo, ngos: db.ngos, opportunities: db.opportunities });
+      return;
+    }
+
+    // Complaints & Issues
+    if (req.method === 'GET' && pathname === '/api/complaints') {
+      const db = readDb();
+      sendJson(req, res, 200, { complaints: db.complaints || [] });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/complaints') {
+      if (!requireAuth(req, res)) return;
+      const input = await readBody(req);
+      const subject = String(input.subject || '').trim();
+      const description = String(input.description || '').trim();
+      if (!subject || !description) {
+        sendJson(req, res, 400, { error: 'Please provide both a subject and description.' });
+        return;
+      }
+      const today = new Date().toISOString().split('T')[0];
+      const db = readDb();
+      const newTicket = {
+        ...input,
+        id: input.id || `cmp-${Date.now()}`,
+        subject,
+        description,
+        status: 'open',
+        createdAt: today,
+        updatedAt: today,
+      };
+      db.complaints = [newTicket, ...(db.complaints || [])];
+      writeDb(db);
+      sendJson(req, res, 201, { complaint: newTicket, complaints: db.complaints });
+      return;
+    }
+
+    if (req.method === 'PATCH' && pathname.startsWith('/api/complaints/')) {
+      if (!requireAuth(req, res)) return;
+      const ticketId = pathname.split('/').pop();
+      const { status, adminNote } = await readBody(req);
+      const allowed = new Set(['open', 'investigating', 'resolved']);
+      if (status && !allowed.has(status)) {
+        sendJson(req, res, 400, { error: 'Invalid complaint status.' });
+        return;
+      }
+      const today = new Date().toISOString().split('T')[0];
+      const db = readDb();
+      db.complaints = (db.complaints || []).map(c =>
+        c.id === ticketId
+          ? {
+              ...c,
+              ...(status ? { status } : {}),
+              ...(typeof adminNote === 'string' ? { adminNote } : {}),
+              updatedAt: today,
+            }
+          : c
+      );
+      writeDb(db);
+      sendJson(req, res, 200, { complaints: db.complaints });
       return;
     }
 

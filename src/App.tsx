@@ -7,6 +7,8 @@ import { TaskBoardView } from './components/TaskBoardView';
 import { PassportView } from './components/PassportView';
 import { NGOHubView } from './components/NGOHubView';
 import { ReviewsView } from './components/ReviewsView';
+import { AdminPortalView } from './components/AdminPortalView';
+import { ReportIssueModal } from './components/ReportIssueModal';
 import { OpportunityDetailModal } from './components/OpportunityDetailModal';
 import { ProfileModal } from './components/ProfileModal';
 import { AIAssistantDrawer } from './components/AIAssistantDrawer';
@@ -76,9 +78,12 @@ const MainApp: React.FC = () => {
         {activeTab === 'ngo-hub' && <NGOHubView />}
 
         {activeTab === 'reviews' && <ReviewsView />}
+
+        {activeTab === 'admin' && <AdminPortalView />}
       </main>
 
       {/* Modals & Slide-ins */}
+      <ReportIssueModal />
       {selectedOpportunity && (
         <OpportunityDetailModal
           opportunity={selectedOpportunity}

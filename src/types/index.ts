@@ -228,11 +228,31 @@ export interface Certificate {
   organizationRegistration?: string; // e.g. "NITI Aayog Darpan: DL/2018/019842"
 }
 
+export type UserRole = 'volunteer' | 'ngo' | 'admin';
+export type ComplaintStatus = 'open' | 'investigating' | 'resolved';
+export type ComplaintPriority = 'low' | 'medium' | 'high';
+
+export interface ComplaintTicket {
+  id: string;
+  raisedByRole: 'volunteer' | 'ngo';
+  raisedByName: string;
+  raisedByEmail: string;
+  againstName: string;
+  category: 'Shift & Attendance' | 'Verification' | 'Conduct & Safety' | 'Payment / Expenses' | 'Technical' | 'Other';
+  priority: ComplaintPriority;
+  subject: string;
+  description: string;
+  status: ComplaintStatus;
+  adminNote?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface AuthUser {
   id: string;
   name: string;
   email: string;
-  role: 'volunteer' | 'ngo';
+  role: UserRole;
   avatar?: string;
   phone?: string;
   interests?: string[];

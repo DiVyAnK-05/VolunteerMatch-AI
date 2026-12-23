@@ -167,7 +167,7 @@ export const LoginPage: React.FC = () => {
     }
   };
 
-  const handleDemoFill = async (demoRole: 'volunteer' | 'ngo') => {
+  const handleDemoFill = async (demoRole: 'volunteer' | 'ngo' | 'admin') => {
     setError(null);
     setIsSubmitting(true);
     try {
@@ -771,6 +771,24 @@ export const LoginPage: React.FC = () => {
                     </div>
                     <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                       coordinator@pehchaanstreetschool.org
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={() => handleDemoFill('admin')}
+                    className="sm:col-span-2 p-2.5 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-gradient-to-r from-[#fff5f8] to-[#ffe4ee] dark:from-slate-800/90 dark:to-emerald-950/50 hover:brightness-97 hover:-translate-y-0.5 text-left transition-all cursor-pointer group"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        Admin Portal (Oversee NGOs, Volunteers &amp; Complaints)
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 group-hover:translate-x-0.5 transition-transform shrink-0" />
+                    </div>
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                      admin@volunteermatch.ai • admin123
                     </div>
                   </button>
                 </div>

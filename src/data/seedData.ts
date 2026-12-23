@@ -7,7 +7,8 @@ import {
   Task, 
   ParticipationRecord, 
   FeedbackReview, 
-  Certificate 
+  Certificate,
+  ComplaintTicket
 } from '../types';
 
 export const initialVolunteerProfile: VolunteerProfile = {
@@ -929,4 +930,51 @@ export const ALL_CAUSES_LIST = [
   'Community Healthcare',
   'Senior Citizens Care',
   'Yamuna & Water Conservation'
+];
+
+export const initialComplaints: ComplaintTicket[] = [
+  {
+    id: 'cmp-101',
+    raisedByRole: 'volunteer',
+    raisedByName: 'Aarav Sharma',
+    raisedByEmail: 'aarav.sharma@example.in',
+    againstName: 'Robin Hood Army (Delhi NCR)',
+    category: 'Shift & Attendance',
+    priority: 'medium',
+    subject: 'Shift check-in time updated late on Sunday morning',
+    description: 'The Connaught Place distribution pickup point shifted by 30 minutes without an advance notification on the calendar.',
+    status: 'open',
+    createdAt: '2026-12-20',
+    updatedAt: '2026-12-20',
+  },
+  {
+    id: 'cmp-102',
+    raisedByRole: 'ngo',
+    raisedByName: 'Pehchaan The Street School',
+    raisedByEmail: 'coordinator@pehchaanstreetschool.org',
+    againstName: 'Rohan Mehta (Volunteer)',
+    category: 'Conduct & Safety',
+    priority: 'high',
+    subject: 'Repeated unexcused no-show for weekend mentoring slot',
+    description: 'Volunteer confirmed two consecutive Saturday morning tutoring shifts at Yamuna Bank center but did not attend or cancel beforehand.',
+    status: 'investigating',
+    adminNote: 'Contacted volunteer via email for clarification; waiting for response before reassigning slot.',
+    createdAt: '2026-12-18',
+    updatedAt: '2026-12-19',
+  },
+  {
+    id: 'cmp-103',
+    raisedByRole: 'volunteer',
+    raisedByName: 'Ananya Verma',
+    raisedByEmail: 'ananya.verma@example.in',
+    againstName: 'Goonj (Delhi Hub)',
+    category: 'Verification',
+    priority: 'low',
+    subject: 'Delay in certificate sign-off for winter kit sorting',
+    description: 'Completed 6 hours at the Sarita Vihar center last week; hours were still showing pending verification.',
+    status: 'resolved',
+    adminNote: 'Verified shift sheet with Goonj coordinator and approved the 6 service hours.',
+    createdAt: '2026-12-12',
+    updatedAt: '2026-12-14',
+  },
 ];
