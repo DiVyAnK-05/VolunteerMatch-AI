@@ -32,6 +32,8 @@ export const Navbar: React.FC<Props> = ({ onOpenProfile }) => {
     aiAssistantOpen,
     setAiAssistantOpen,
     resetToDemoData,
+    ngos,
+    selectedNGOId,
     theme,
     toggleTheme,
     currentUser,
@@ -48,7 +50,15 @@ export const Navbar: React.FC<Props> = ({ onOpenProfile }) => {
     { id: 'ngo-hub', label: 'NGO Hub', icon: Building2 },
   ];
 
-  const displayName = currentUser?.name || volunteerProfile.name;
+  const activeNGO = ngos.find(n => n.id === selectedNGOId) || ngos[0];
+  const displayName =
+    userRole === 'ngo'
+      ? activeNGO?.name || currentUser?.name || 'NGO Coordinator'
+      : currentUser?.name || volunteerProfile.name;
+  const displayAvatar =
+    userRole === 'ngo'
+      ? activeNGO?.logo || currentUser?.avatar || volunteerProfile.avatar
+      : currentUser?.avatar || volunteerProfile.avatar;
   const firstName = displayName.split(' ')[0];
 
   const handleSelectTab = (tabId: string) => {
@@ -62,9 +72,6 @@ export const Navbar: React.FC<Props> = ({ onOpenProfile }) => {
       <div className="bg-gradient-to-r from-[#ffd6e7] via-[#ffe4ee] to-[#ffd1e3] dark:from-slate-900 dark:via-pink-950/30 dark:to-slate-900 border-b border-pink-200 dark:border-slate-800 text-pink-950 dark:text-slate-200 text-xs px-3 sm:px-6 lg:px-8 py-1.5">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="bg-white/85 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider text-[10px] whitespace-nowrap shrink-0">
-              AI Engine Active
-            </span>
             <span className="hidden md:inline text-pink-900/80 dark:text-slate-300 truncate">
               Matching volunteer skills, causes, and availability with verified community impact.
             </span>
@@ -200,10 +207,10 @@ export const Navbar: React.FC<Props> = ({ onOpenProfile }) => {
               type="button"
               onClick={onOpenProfile}
               className="h-9 hidden sm:flex items-center gap-2 pl-1 pr-2.5 rounded-full border border-emerald-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700/80 cursor-pointer transition-colors shadow-xs whitespace-nowrap shrink-0"
-              title="Edit Skills, Availability & Preferences"
+              title={userRole === 'ngo' ? 'View NGO Coordinator Profile' : 'Edit Skills, Availability & Preferences'}
             >
               <img
-                src={currentUser?.avatar || volunteerProfile.avatar}
+                src={displayAvatar}
                 alt={displayName}
                 className="w-7 h-7 rounded-full object-cover ring-2 ring-emerald-500/40 shrink-0"
               />
@@ -269,7 +276,7 @@ export const Navbar: React.FC<Props> = ({ onOpenProfile }) => {
           <div className="flex items-center justify-between p-3 rounded-2xl bg-[#fff5f8] dark:bg-slate-800/80 border border-pink-200 dark:border-slate-700">
             <div className="flex items-center gap-3 min-w-0">
               <img
-                src={currentUser?.avatar || volunteerProfile.avatar}
+                src={displayAvatar}
                 alt={displayName}
                 className="w-10 h-10 rounded-full object-cover ring-2 ring-emerald-500/40 shrink-0"
               />
