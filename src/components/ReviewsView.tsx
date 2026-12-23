@@ -8,28 +8,103 @@ import {
 import { useApp } from '../context/AppContext';
 
 export const ReviewsView: React.FC = () => {
-  const { reviews, addReview, ngos, volunteerProfile } = useApp();
-  const [filterType, setFilterType] = useState<'all' | 'ngo' | 'volunteer'>('all');
+  const {
+    reviews,
+    addReview,
+    ngos,
+    applications,
+    opportunities,
+    selectedNGOId,
+    userRole,
+    volunteerProfile,
+  } = useApp();
+
+  const isNgo = userRole === 'ngo';
+  const activeNGO = ngos.find(n => n.id === selectedNGOId) || ngos[0];
+
+  // Build deduplicated volunteer list for NGO coordinators (this NGO's applicants first)
+  const ngoOppIds = new Set(
+    opportunities.filter(o => o.ngoId === activeNGO?.id).map(o => o.id)
+  );
+  const seenVolunteers = new Set<string>();
+  const volunteerOptions: { name: string; email: string; opportunityTitle: string; isOwnApplicant: boolean }[] = [];
+
+  for (const app of applications) {
+    const isOwn = ngoOppIds.has(app.opportunityId);
+    if (isOwn && !seenVolunteers.has(app.volunteerName)) {
+      seenVolunteers.add(app.volunteerName);
+      volunteerOptions.push({
+        name: app.volunteerName,
+        email: app.volunteerEmail,
+        opportunityTitle: app.opportunityTitle,
+        isOwnApplicant: true,
+      });
+    }
+  }
+  for (const app of applications) {
+    if (!seenVolunteers.has(app.volunteerName)) {
+      seenVolunteers.add(app.volunteerName);
+      volunteerOptions.push({
+        name: app.volunteerName,
+        email: app.volunteerEmail,
+        opportunityTitle: app.opportunityTitle,
+        isOwnApplicant: false,
+      });
+    }
+  }
+  if (!seenVolunteers.has(volunteerProfile.name)) {
+    volunteerOptions.push({
+      name: volunteerProfile.name,
+      email: volunteerProfile.email,
+      opportunityTitle: 'Community Service Contribution',
+      isOwnApplicant: false,
+    });
+  }
+
+  const [filterType, setFilterType] = useState<'all' | 'ngo' | 'volunteer'>(isNgo ? 'ngo' : 'all');
   const [isWriteModalOpen, setIsWriteModalOpen] = useState(false);
 
+  const defaultTarget = isNgo
+    ? volunteerOptions[0]?.name || volunteerProfile.name
+    : ngos[0]?.name || 'Partner NGO';
+
   // New review form
-  const [targetName, setTargetName] = useState(ngos[0]?.name || 'Partner NGO');
+  const [targetName, setTargetName] = useState(defaultTarget);
   const [rating, setRating] = useState(5);
-  const [selectedTags, setSelectedTags] = useState<string[]>(['Inspiring Mission', 'Well Organized']);
+  const [selectedTags, setSelectedTags] = useState<string[]>(
+    isNgo ? ['Super Punctual', 'Team Player'] : ['Inspiring Mission', 'Well Organized']
+  );
   const [comment, setComment] = useState('');
 
-  const availableTags = [
-    'Super Punctual',
-    'Great Communicator',
-    'Inspiring Mission',
-    'Well Organized',
-    'Safety First',
-    'Patient Teacher',
-    'Empathetic',
-    'High Impact',
-    'Team Player',
-    'Detail Oriented'
-  ];
+  const openWriteModal = () => {
+    setTargetName(defaultTarget);
+    setSelectedTags(isNgo ? ['Super Punctual', 'Team Player'] : ['Inspiring Mission', 'Well Organized']);
+    setIsWriteModalOpen(true);
+  };
+
+  const availableTags = isNgo
+    ? [
+        'Super Punctual',
+        'Great Communicator',
+        'Team Player',
+        'Detail Oriented',
+        'Patient Teacher',
+        'Empathetic',
+        'High Impact',
+        'Safety First',
+        'Leadership Skills',
+        'Reliable Attendance',
+      ]
+    : [
+        'Inspiring Mission',
+        'Well Organized',
+        'Safety First',
+        'Great Communicator',
+        'High Impact',
+        'Empathetic',
+        'Friendly Coordinators',
+        'Clear Instructions',
+      ];
 
   const toggleTag = (tag: string) => {
     setSelectedTags(prev =>
@@ -41,18 +116,34 @@ export const ReviewsView: React.FC = () => {
     e.preventDefault();
     if (!comment.trim()) return;
 
-    addReview({
-      opportunityId: 'opp-general',
-      opportunityTitle: `Community Service with ${targetName}`,
-      fromType: 'volunteer',
-      fromName: volunteerProfile.name,
-      fromAvatar: volunteerProfile.avatar,
-      toName: targetName,
-      rating,
-      tags: selectedTags,
-      comment,
-      verifiedParticipation: true
-    });
+    if (isNgo && activeNGO) {
+      const matchedVolunteer = volunteerOptions.find(v => v.name === targetName);
+      addReview({
+        opportunityId: 'opp-general',
+        opportunityTitle: matchedVolunteer?.opportunityTitle || `Volunteer Service with ${activeNGO.name}`,
+        fromType: 'ngo',
+        fromName: activeNGO.name,
+        fromAvatar: activeNGO.logo,
+        toName: targetName,
+        rating,
+        tags: selectedTags,
+        comment,
+        verifiedParticipation: true,
+      });
+    } else {
+      addReview({
+        opportunityId: 'opp-general',
+        opportunityTitle: `Community Service with ${targetName}`,
+        fromType: 'volunteer',
+        fromName: volunteerProfile.name,
+        fromAvatar: volunteerProfile.avatar,
+        toName: targetName,
+        rating,
+        tags: selectedTags,
+        comment,
+        verifiedParticipation: true,
+      });
+    }
 
     setComment('');
     setIsWriteModalOpen(false);
@@ -82,11 +173,11 @@ export const ReviewsView: React.FC = () => {
         </div>
 
         <button
-          onClick={() => setIsWriteModalOpen(true)}
+          onClick={openWriteModal}
           className="px-4 py-2 bg-slate-900 dark:bg-emerald-600 hover:bg-emerald-600 dark:hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-all shadow-xs hover:shadow-md flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
         >
           <Plus className="w-4 h-4" />
-          <span>Write a Review</span>
+          <span>{isNgo ? 'Endorse a Volunteer' : 'Write a Review'}</span>
         </button>
       </div>
 
@@ -192,24 +283,36 @@ export const ReviewsView: React.FC = () => {
       {isWriteModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/75 backdrop-blur-xs animate-in fade-in">
           <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-md w-full p-6 border border-slate-100 dark:border-slate-800">
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">Write Feedback & Endorsement</h3>
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">
+              {isNgo ? 'Endorse a Volunteer' : 'Write Feedback & Endorsement'}
+            </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
-              Share your experience to guide volunteers and recognize organization leadership.
+              {isNgo
+                ? `Recognize a volunteer's contribution as ${activeNGO?.name || 'your NGO'}.`
+                : 'Share your experience to recognize organization leadership and guide fellow volunteers.'}
             </p>
 
             <form onSubmit={handleCreateReview} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
-                  Recipient Organization or Volunteer
+                  {isNgo ? 'Select Volunteer to Review' : 'Select Organization to Review'}
                 </label>
                 <select
                   value={targetName}
                   onChange={e => setTargetName(e.target.value)}
                   className="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500"
                 >
-                  {ngos.map(n => (
-                    <option key={n.id} value={n.name}>{n.name}</option>
-                  ))}
+                  {isNgo
+                    ? volunteerOptions.map(v => (
+                        <option key={v.name} value={v.name}>
+                          {v.name} ({v.isOwnApplicant ? 'Your Volunteer' : v.email})
+                        </option>
+                      ))
+                    : ngos.map(n => (
+                        <option key={n.id} value={n.name}>
+                          {n.name}
+                        </option>
+                      ))}
                 </select>
               </div>
 
@@ -271,7 +374,11 @@ export const ReviewsView: React.FC = () => {
                   required
                   value={comment}
                   onChange={e => setComment(e.target.value)}
-                  placeholder="Describe the organization's communication, project safety, and impact..."
+                  placeholder={
+                    isNgo
+                      ? "Describe the volunteer's punctuality, teamwork, communication, and impact..."
+                      : "Describe the organization's communication, project safety, and impact..."
+                  }
                   className="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
