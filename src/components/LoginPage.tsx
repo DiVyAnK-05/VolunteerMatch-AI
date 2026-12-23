@@ -17,10 +17,33 @@ import {
   Moon,
   AlertCircle,
   Loader2,
-  TrendingUp
+  TrendingUp,
+  Phone,
+  FileText,
+  Upload,
+  X,
+  Briefcase
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { InteractiveNetworkCanvas } from './InteractiveNetworkCanvas';
+import { ALL_CAUSES_LIST } from '../data/seedData';
+
+const NGO_WORKING_FIELDS = [
+  'Medical & Healthcare',
+  'Social Work & Community',
+  'Education & Youth',
+  'Hunger Relief & Food Rescue',
+  'Environment & Clean Air',
+  'Women Empowerment & Skills',
+  'Animal Welfare & Stray Care',
+  'Disaster Relief & Aid',
+  'Senior Citizens Care',
+  'Child Welfare',
+  'Tech for Social Good',
+  'Other',
+];
+
+const MAX_RESUME_BYTES = 1.5 * 1024 * 1024;
 
 export const LoginPage: React.FC = () => {
   const { login, register, loginWithDemo, theme, toggleTheme, backendConnected, opportunities } = useApp();
@@ -30,6 +53,13 @@ export const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<'volunteer' | 'ngo'>('volunteer');
+  const [phone, setPhone] = useState('');
+  const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
+  const [resumeFileName, setResumeFileName] = useState<string>('');
+  const [resumeFileSize, setResumeFileSize] = useState<number>(0);
+  const [resumeDataUrl, setResumeDataUrl] = useState<string>('');
+  const [ngoField, setNgoField] = useState<string>('');
+  const [ngoCustomField, setNgoCustomField] = useState<string>('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -39,16 +69,75 @@ export const LoginPage: React.FC = () => {
     active: false,
   });
 
+  const toggleInterest = (cause: string) => {
+    setSelectedInterests(prev =>
+      prev.includes(cause) ? prev.filter(c => c !== cause) : [...prev, cause]
+    );
+  };
+
+  const handleResumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setError(null);
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > MAX_RESUME_BYTES) {
+      setError('Resume file must be under 1.5 MB (PDF, DOC, or DOCX).');
+      e.target.value = '';
+      return;
+    }
+    setResumeFileName(file.name);
+    setResumeFileSize(file.size);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setResumeDataUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const clearResume = () => {
+    setResumeFileName('');
+    setResumeFileSize(0);
+    setResumeDataUrl('');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (mode === 'signup' && role === 'ngo') {
+      const resolvedField = ngoField === 'Other' ? ngoCustomField.trim() : ngoField;
+      if (!resolvedField) {
+        setError('Please select or enter your NGO working field.');
+        return;
+      }
+    }
+
     setIsSubmitting(true);
 
     try {
+      const resolvedNgoField = ngoField === 'Other' ? ngoCustomField.trim() : ngoField;
       const result =
         mode === 'signin'
           ? await login(email, password)
-          : await register({ name, email, password, role });
+          : await register({
+              name,
+              email,
+              password,
+              role,
+              ...(role === 'volunteer'
+                ? {
+                    phone: phone.trim(),
+                    interests: selectedInterests,
+                    resumeFileName: resumeFileName || undefined,
+                    resumeFileSize: resumeFileSize || undefined,
+                    resumeDataUrl: resumeDataUrl || undefined,
+                  }
+                : {
+                    phone: phone.trim() || undefined,
+                    ngoFocusArea: resolvedNgoField,
+                  }),
+            });
 
       if (!result.ok && result.error) {
         setError(result.error);
@@ -340,23 +429,82 @@ export const LoginPage: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Full Name */}
+                    {/* Full Name / Organization Name */}
                     <div>
                       <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">
-                        Full Name
+                        {role === 'ngo' ? 'Organization / NGO Name' : 'Full Name'}
                       </label>
                       <div className="relative">
-                        <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        {role === 'ngo' ? (
+                          <Building2 className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        ) : (
+                          <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        )}
                         <input
                           type="text"
                           required
                           value={name}
                           onChange={e => setName(e.target.value)}
-                          placeholder="e.g. Aarav Sharma"
+                          placeholder={role === 'ngo' ? 'e.g. Seva Care Foundation' : 'e.g. Aarav Sharma'}
                           className="w-full text-xs pl-9 pr-3 py-2.5 rounded-xl border border-emerald-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-400 focus:outline-hidden transition-all"
                         />
                       </div>
                     </div>
+
+                    {/* NGO Working Field */}
+                    {role === 'ngo' && (
+                      <div className="space-y-2">
+                        <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
+                          NGO Working Field / Area
+                        </label>
+                        <div className="relative">
+                          <Briefcase className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <select
+                            required
+                            value={ngoField}
+                            onChange={e => setNgoField(e.target.value)}
+                            className="w-full text-xs pl-9 pr-3 py-2.5 rounded-xl border border-emerald-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-400 focus:outline-hidden transition-all"
+                          >
+                            <option value="">Select field (Medical, Social Work, etc.)</option>
+                            {NGO_WORKING_FIELDS.map(field => (
+                              <option key={field} value={field}>
+                                {field}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        {ngoField === 'Other' && (
+                          <input
+                            type="text"
+                            required
+                            value={ngoCustomField}
+                            onChange={e => setNgoCustomField(e.target.value)}
+                            placeholder="Enter your NGO working field..."
+                            className="w-full text-xs px-3 py-2.5 rounded-xl border border-emerald-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
+                          />
+                        )}
+                      </div>
+                    )}
+
+                    {/* Volunteer Phone Number */}
+                    {role === 'volunteer' && (
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">
+                          Phone Number
+                        </label>
+                        <div className="relative">
+                          <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                          <input
+                            type="tel"
+                            required
+                            value={phone}
+                            onChange={e => setPhone(e.target.value)}
+                            placeholder="e.g. +91 98765 43210"
+                            className="w-full text-xs pl-9 pr-3 py-2.5 rounded-xl border border-emerald-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-400 focus:outline-hidden transition-all"
+                          />
+                        </div>
+                      </div>
+                    )}
                   </>
                 )}
 
@@ -404,6 +552,84 @@ export const LoginPage: React.FC = () => {
                     </button>
                   </div>
                 </div>
+
+                {/* Volunteer-only Interests & Resume */}
+                {mode === 'signup' && role === 'volunteer' && (
+                  <>
+                    {/* Interests */}
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
+                          Interests ({selectedInterests.length} selected)
+                        </label>
+                        <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                          Used for AI matching
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-2 rounded-xl border border-emerald-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/60">
+                        {ALL_CAUSES_LIST.map(cause => {
+                          const active = selectedInterests.includes(cause);
+                          return (
+                            <button
+                              key={cause}
+                              type="button"
+                              onClick={() => toggleInterest(cause)}
+                              className={`px-2.5 py-1 rounded-full text-[10px] font-semibold border transition-all cursor-pointer ${
+                                active
+                                  ? 'bg-emerald-500 text-white border-emerald-500 shadow-xs'
+                                  : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-300'
+                              }`}
+                            >
+                              {active ? '✓ ' : '+ '}
+                              {cause}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Resume Upload */}
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">
+                        Resume (PDF / DOC / DOCX, optional)
+                      </label>
+                      {resumeFileName ? (
+                        <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50/70 dark:bg-emerald-950/40 text-xs">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                            <div className="min-w-0">
+                              <div className="font-semibold text-slate-800 dark:text-slate-100 truncate">
+                                {resumeFileName}
+                              </div>
+                              <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                                {(resumeFileSize / 1024).toFixed(1)} KB • Ready to attach
+                              </div>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={clearResume}
+                            aria-label="Remove resume"
+                            className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 cursor-pointer shrink-0"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        </div>
+                      ) : (
+                        <label className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-dashed border-emerald-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/50 hover:bg-emerald-50/60 dark:hover:bg-slate-800 text-xs text-slate-600 dark:text-slate-300 font-medium cursor-pointer transition-colors">
+                          <Upload className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                          <span>Upload your resume (max 1.5 MB)</span>
+                          <input
+                            type="file"
+                            accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                            onChange={handleResumeChange}
+                            className="hidden"
+                          />
+                        </label>
+                      )}
+                    </div>
+                  </>
+                )}
 
                 <button
                   type="submit"

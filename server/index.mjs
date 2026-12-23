@@ -107,6 +107,10 @@ function sanitizeUser(user) {
     email: user.email,
     role: user.role,
     avatar: user.avatar,
+    phone: user.phone,
+    interests: user.interests,
+    resumeFileName: user.resumeFileName,
+    ngoFocusArea: user.ngoFocusArea,
     lastLoginAt: user.lastLoginAt,
   };
 }
@@ -197,6 +201,16 @@ const server = http.createServer(async (req, res) => {
       const email = String(body.email || '').trim().toLowerCase();
       const password = String(body.password || '');
       const role = body.role === 'ngo' ? 'ngo' : 'volunteer';
+      const phone = String(body.phone || '').trim();
+      const interests = Array.isArray(body.interests)
+        ? body.interests.map(i => String(i).trim()).filter(Boolean)
+        : [];
+      const resumeFileName = body.resumeFileName ? String(body.resumeFileName).trim() : undefined;
+      const resumeFileSize = Number.isFinite(Number(body.resumeFileSize)) ? Number(body.resumeFileSize) : undefined;
+      const resumeDataUrl = typeof body.resumeDataUrl === 'string' && body.resumeDataUrl.length < 1_800_000
+        ? body.resumeDataUrl
+        : undefined;
+      const ngoFocusArea = body.ngoFocusArea ? String(body.ngoFocusArea).trim() : undefined;
 
       if (!name) {
         sendJson(req, res, 400, { error: 'Please enter your full name.' });
@@ -208,6 +222,10 @@ const server = http.createServer(async (req, res) => {
       }
       if (password.length < 6) {
         sendJson(req, res, 400, { error: 'Password must be at least 6 characters.' });
+        return;
+      }
+      if (role === 'ngo' && !ngoFocusArea) {
+        sendJson(req, res, 400, { error: 'Please select your NGO working field / area.' });
         return;
       }
 
@@ -224,6 +242,10 @@ const server = http.createServer(async (req, res) => {
         passwordHash: await hashPasswordAsync(password),
         role,
         avatar: role === 'ngo' ? db.ngos[0]?.logo : db.volunteerProfile.avatar,
+        phone: role === 'volunteer' ? phone || undefined : undefined,
+        interests: role === 'volunteer' && interests.length > 0 ? interests : undefined,
+        resumeFileName: role === 'volunteer' ? resumeFileName : undefined,
+        ngoFocusArea: role === 'ngo' ? ngoFocusArea : undefined,
         lastLoginAt: new Date().toISOString(),
       };
 
@@ -233,12 +255,44 @@ const server = http.createServer(async (req, res) => {
           ...db.volunteerProfile,
           name,
           email,
+          ...(phone ? { phone } : {}),
+          ...(interests.length > 0 ? { interests } : {}),
+          ...(resumeFileName
+            ? {
+                resumeFileName,
+                resumeFileSize,
+                resumeUploadedAt: new Date().toISOString().split('T')[0],
+                ...(resumeDataUrl ? { resumeDataUrl } : {}),
+              }
+            : {}),
         };
+      } else if (role === 'ngo') {
+        const newNgo = {
+          id: `ngo-${Date.now()}`,
+          name,
+          logo: db.ngos[0]?.logo || '',
+          mission: `${name} works in ${ngoFocusArea} to create measurable community impact.`,
+          category: ngoFocusArea,
+          location: 'New Delhi, Delhi NCR',
+          verified: false,
+          contactEmail: email,
+          phone: phone || '+91 98000 00000',
+          website: 'https://volunteermatch.ai',
+          rating: 5.0,
+          reviewsCount: 0,
+          activeOpportunitiesCount: 0,
+          foundedYear: new Date().getFullYear(),
+        };
+        db.ngos.unshift(newNgo);
       }
       writeDb(db);
 
       const token = signToken({ sub: newUser.id, email: newUser.email, role: newUser.role });
-      sendJson(req, res, 201, { token, user: sanitizeUser(newUser) });
+      sendJson(req, res, 201, {
+        token,
+        user: sanitizeUser(newUser),
+        ...(role === 'ngo' ? { ngo: db.ngos[0] } : {}),
+      });
       return;
     }
 

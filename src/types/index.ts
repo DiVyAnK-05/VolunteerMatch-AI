@@ -45,6 +45,10 @@ export interface VolunteerProfile {
   certifications: string[];
   phone?: string;
   languages?: string[];
+  resumeFileName?: string;
+  resumeFileSize?: number;
+  resumeUploadedAt?: string;
+  resumeDataUrl?: string;
 }
 
 export interface NGO {
@@ -228,5 +232,9 @@ export interface AuthUser {
   email: string;
   role: 'volunteer' | 'ngo';
   avatar?: string;
+  phone?: string;
+  interests?: string[];
+  resumeFileName?: string;
+  ngoFocusArea?: string;
   lastLoginAt: string;
 }

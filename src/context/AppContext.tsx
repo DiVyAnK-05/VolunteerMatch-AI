@@ -98,7 +98,18 @@ interface AppContextType {
   currentUser: AuthUser | null;
   backendConnected: boolean;
   login: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
-  register: (payload: { name: string; email: string; password: string; role: 'volunteer' | 'ngo' }) => Promise<{ ok: boolean; error?: string }>;
+  register: (payload: {
+    name: string;
+    email: string;
+    password: string;
+    role: 'volunteer' | 'ngo';
+    phone?: string;
+    interests?: string[];
+    resumeFileName?: string;
+    resumeFileSize?: number;
+    resumeDataUrl?: string;
+    ngoFocusArea?: string;
+  }) => Promise<{ ok: boolean; error?: string }>;
   loginWithDemo: (role: 'volunteer' | 'ngo') => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -348,6 +359,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     localStorage.setItem('vm_role', userRole);
   }, [userRole]);
+
+  useEffect(() => {
+    localStorage.setItem('vm_ngos', JSON.stringify(ngos));
+  }, [ngos]);
 
   useEffect(() => {
     localStorage.setItem('vm_volunteer', JSON.stringify(volunteerProfile));
@@ -905,9 +920,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     email: string;
     password: string;
     role: 'volunteer' | 'ngo';
+    phone?: string;
+    interests?: string[];
+    resumeFileName?: string;
+    resumeFileSize?: number;
+    resumeDataUrl?: string;
+    ngoFocusArea?: string;
   }): Promise<{ ok: boolean; error?: string }> => {
     const normalizedEmail = payload.email.trim().toLowerCase();
-    const res = await apiRequest<{ token: string; user: AuthUser }>('/api/auth/register', {
+    const res = await apiRequest<{ token: string; user: AuthUser; ngo?: NGO }>('/api/auth/register', {
       method: 'POST',
       body: JSON.stringify({ ...payload, email: normalizedEmail }),
     });
@@ -916,6 +937,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setBackendConnected(true);
       localStorage.removeItem(LOCAL_SESSION_KEY);
       setAuthToken(res.data.token);
+      if (res.data.ngo) {
+        const createdNgo = res.data.ngo;
+        setNgos(prev => [createdNgo, ...prev.filter(n => n.id !== createdNgo.id)]);
+        setSelectedNGOId(createdNgo.id);
+      } else if (payload.role === 'volunteer') {
+        setVolunteerProfile(prev => ({
+          ...prev,
+          name: res.data!.user.name,
+          email: res.data!.user.email,
+          ...(payload.phone ? { phone: payload.phone.trim() } : {}),
+          ...(payload.interests && payload.interests.length > 0 ? { interests: payload.interests } : {}),
+          ...(payload.resumeFileName
+            ? {
+                resumeFileName: payload.resumeFileName,
+                resumeFileSize: payload.resumeFileSize,
+                resumeUploadedAt: new Date().toISOString().split('T')[0],
+                ...(payload.resumeDataUrl ? { resumeDataUrl: payload.resumeDataUrl } : {}),
+              }
+            : {}),
+        }));
+      }
       applySignedInSession(res.data.user);
       triggerConfettiCelebration();
       addToast({
@@ -933,6 +975,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!name) return { ok: false, error: 'Please enter your full name.' };
       if (!normalizedEmail.includes('@')) return { ok: false, error: 'Please enter a valid email address.' };
       if (payload.password.length < 6) return { ok: false, error: 'Password must be at least 6 characters.' };
+      if (payload.role === 'ngo' && !payload.ngoFocusArea?.trim()) {
+        return { ok: false, error: 'Please select your NGO working field / area.' };
+      }
 
       const accounts = readLocalAccounts();
       if (
@@ -949,11 +994,54 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         email: normalizedEmail,
         role: payload.role,
         avatar: payload.role === 'ngo' ? initialNGOs[0]?.logo : initialVolunteerProfile.avatar,
+        phone: payload.role === 'volunteer' ? payload.phone?.trim() || undefined : undefined,
+        interests: payload.role === 'volunteer' && payload.interests?.length ? payload.interests : undefined,
+        resumeFileName: payload.role === 'volunteer' ? payload.resumeFileName : undefined,
+        ngoFocusArea: payload.role === 'ngo' ? payload.ngoFocusArea?.trim() : undefined,
         lastLoginAt: new Date().toISOString(),
       };
       const passwordHash = await sha256Hex(payload.password);
       saveLocalAccounts([{ user: newUser, passwordHash }, ...accounts]);
       localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(newUser));
+
+      if (payload.role === 'volunteer') {
+        setVolunteerProfile(prev => ({
+          ...prev,
+          name,
+          email: normalizedEmail,
+          ...(payload.phone?.trim() ? { phone: payload.phone.trim() } : {}),
+          ...(payload.interests && payload.interests.length > 0 ? { interests: payload.interests } : {}),
+          ...(payload.resumeFileName
+            ? {
+                resumeFileName: payload.resumeFileName,
+                resumeFileSize: payload.resumeFileSize,
+                resumeUploadedAt: new Date().toISOString().split('T')[0],
+                ...(payload.resumeDataUrl ? { resumeDataUrl: payload.resumeDataUrl } : {}),
+              }
+            : {}),
+        }));
+      } else if (payload.role === 'ngo') {
+        const focus = payload.ngoFocusArea!.trim();
+        const newNgo: NGO = {
+          id: `ngo-${Date.now()}`,
+          name,
+          logo: initialNGOs[0]?.logo || '',
+          mission: `${name} works in ${focus} to create measurable community impact.`,
+          category: focus,
+          location: 'New Delhi, Delhi NCR',
+          verified: false,
+          contactEmail: normalizedEmail,
+          phone: payload.phone?.trim() || '+91 98000 00000',
+          website: 'https://volunteermatch.ai',
+          rating: 5.0,
+          reviewsCount: 0,
+          activeOpportunitiesCount: 0,
+          foundedYear: new Date().getFullYear(),
+        };
+        setNgos(prev => [newNgo, ...prev]);
+        setSelectedNGOId(newNgo.id);
+      }
+
       applySignedInSession(newUser);
       triggerConfettiCelebration();
       addToast({
