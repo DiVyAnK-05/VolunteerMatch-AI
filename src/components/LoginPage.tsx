@@ -60,6 +60,9 @@ export const LoginPage: React.FC = () => {
   const [resumeDataUrl, setResumeDataUrl] = useState<string>('');
   const [ngoField, setNgoField] = useState<string>('');
   const [ngoCustomField, setNgoCustomField] = useState<string>('');
+  const [darpanId, setDarpanId] = useState<string>('');
+  const [fcraRegistrationNo, setFcraRegistrationNo] = useState<string>('');
+  const [registration12A, setRegistration12A] = useState<string>('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -111,6 +114,20 @@ export const LoginPage: React.FC = () => {
         setError('Please select or enter your NGO working field.');
         return;
       }
+      const cleanDarpan = darpanId.trim().toUpperCase();
+      if (!/^[A-Z]{2}\/\d{4}\/\d{5,9}$/.test(cleanDarpan)) {
+        setError('Please enter a valid NGO Darpan ID (example: DL/2020/0254819).');
+        return;
+      }
+      const cleanFcra = fcraRegistrationNo.trim();
+      if (cleanFcra && !/^\d{9}$/.test(cleanFcra)) {
+        setError('FCRA Registration No. must be 9 digits (leave blank if your NGO does not have FCRA).');
+        return;
+      }
+      if (registration12A.trim().length < 8) {
+        setError('Please enter a valid 12A Registration Number (at least 8 characters).');
+        return;
+      }
     }
 
     setIsSubmitting(true);
@@ -136,6 +153,9 @@ export const LoginPage: React.FC = () => {
                 : {
                     phone: phone.trim() || undefined,
                     ngoFocusArea: resolvedNgoField,
+                    darpanId: darpanId.trim().toUpperCase(),
+                    fcraRegistrationNo: fcraRegistrationNo.trim() || undefined,
+                    registration12A: registration12A.trim().toUpperCase(),
                   }),
             });
 
@@ -483,6 +503,63 @@ export const LoginPage: React.FC = () => {
                             className="w-full text-xs px-3 py-2.5 rounded-xl border border-emerald-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
                           />
                         )}
+
+                        {/* NGO Verification Credentials */}
+                        <div className="p-3 rounded-2xl border border-emerald-200 dark:border-slate-700 bg-emerald-50/60 dark:bg-slate-800/60 space-y-2.5">
+                          <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider">
+                            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                            NGO Verification Details
+                          </div>
+
+                          <div>
+                            <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">
+                              NGO Darpan ID *
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={darpanId}
+                              onChange={e => setDarpanId(e.target.value)}
+                              placeholder="e.g. DL/2020/0254819"
+                              className="w-full text-xs font-mono px-3 py-2 rounded-xl border border-emerald-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-hidden uppercase"
+                            />
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div>
+                              <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">
+                                12A Registration No. *
+                              </label>
+                              <input
+                                type="text"
+                                required
+                                value={registration12A}
+                                onChange={e => setRegistration12A(e.target.value)}
+                                placeholder="e.g. AABCP1234CE20214"
+                                className="w-full text-xs font-mono px-3 py-2 rounded-xl border border-emerald-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-hidden uppercase"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">
+                                FCRA Reg. No. (optional)
+                              </label>
+                              <input
+                                type="text"
+                                inputMode="numeric"
+                                maxLength={9}
+                                value={fcraRegistrationNo}
+                                onChange={e => setFcraRegistrationNo(e.target.value.replace(/\D/g, ''))}
+                                placeholder="9-digit number"
+                                className="w-full text-xs font-mono px-3 py-2 rounded-xl border border-emerald-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
+                              />
+                            </div>
+                          </div>
+
+                          <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-snug">
+                            New NGO accounts start as <strong>Pending Verification</strong> until checked against the official NITI Aayog NGO Darpan, Income Tax 12A, and MHA FCRA registries.
+                          </p>
+                        </div>
                       </div>
                     )}
 

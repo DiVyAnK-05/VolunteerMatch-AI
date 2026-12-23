@@ -199,10 +199,14 @@ export const ProfileModal: React.FC<Props> = ({ onClose }) => {
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h3 className="text-base font-extrabold text-slate-900 dark:text-white">{activeNGO.name}</h3>
-                  {activeNGO.verified && (
+                  {activeNGO.verified ? (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                       <ShieldCheck className="w-3 h-3" />
                       Verified NGO
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                      Pending Verification
                     </span>
                   )}
                 </div>
@@ -256,13 +260,36 @@ export const ProfileModal: React.FC<Props> = ({ onClose }) => {
               </div>
             </div>
 
-            <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 space-y-1">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Registration &amp; Tax Status</div>
-              <div className="font-bold text-slate-900 dark:text-white truncate">
-                {activeNGO.darpanId || 'Verified Non-Profit Partner'}
+            <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 space-y-1.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Registration &amp; Compliance IDs</div>
+              <div className="text-[11px] font-mono font-bold text-slate-900 dark:text-white truncate">
+                Darpan: {activeNGO.darpanId || 'Not provided'}
               </div>
-              <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold truncate">
-                {activeNGO.taxExemption || 'Accredited NGO'}
+              <div className="text-[11px] font-mono text-slate-700 dark:text-slate-300 truncate">
+                12A: {activeNGO.registration12A || activeNGO.taxExemption || 'Not provided'}
+              </div>
+              {activeNGO.fcraRegistrationNo && (
+                <div className="text-[11px] font-mono text-slate-700 dark:text-slate-300 truncate">
+                  FCRA: {activeNGO.fcraRegistrationNo}
+                </div>
+              )}
+              <div className="flex items-center gap-3 pt-1 text-[10px] font-semibold">
+                <a
+                  href="https://ngodarpan.gov.in/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-emerald-700 dark:text-emerald-400 hover:underline"
+                >
+                  Check Darpan ↗
+                </a>
+                <a
+                  href="https://fcraonline.nic.in/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-emerald-700 dark:text-emerald-400 hover:underline"
+                >
+                  Check FCRA ↗
+                </a>
               </div>
             </div>
           </div>

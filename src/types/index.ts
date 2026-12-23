@@ -61,6 +61,8 @@ export interface NGO {
   region?: string; // "Delhi NCR"
   verified: boolean;
   darpanId?: string; // NITI Aayog NGO Darpan Registration
+  fcraRegistrationNo?: string; // MHA FCRA Registration No. (optional)
+  registration12A?: string; // Income Tax 12A / 12AB Registration No.
   taxExemption?: string; // e.g. "80G & 12A Certified"
   contactEmail: string;
   phone: string;
@@ -236,5 +238,8 @@ export interface AuthUser {
   interests?: string[];
   resumeFileName?: string;
   ngoFocusArea?: string;
+  darpanId?: string;
+  fcraRegistrationNo?: string;
+  registration12A?: string;
   lastLoginAt: string;
 }

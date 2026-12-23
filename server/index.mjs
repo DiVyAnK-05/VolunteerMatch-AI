@@ -111,6 +111,9 @@ function sanitizeUser(user) {
     interests: user.interests,
     resumeFileName: user.resumeFileName,
     ngoFocusArea: user.ngoFocusArea,
+    darpanId: user.darpanId,
+    fcraRegistrationNo: user.fcraRegistrationNo,
+    registration12A: user.registration12A,
     lastLoginAt: user.lastLoginAt,
   };
 }
@@ -211,6 +214,9 @@ const server = http.createServer(async (req, res) => {
         ? body.resumeDataUrl
         : undefined;
       const ngoFocusArea = body.ngoFocusArea ? String(body.ngoFocusArea).trim() : undefined;
+      const darpanId = body.darpanId ? String(body.darpanId).trim().toUpperCase() : undefined;
+      const fcraRegistrationNo = body.fcraRegistrationNo ? String(body.fcraRegistrationNo).trim().toUpperCase() : undefined;
+      const registration12A = body.registration12A ? String(body.registration12A).trim().toUpperCase() : undefined;
 
       if (!name) {
         sendJson(req, res, 400, { error: 'Please enter your full name.' });
@@ -227,6 +233,20 @@ const server = http.createServer(async (req, res) => {
       if (role === 'ngo' && !ngoFocusArea) {
         sendJson(req, res, 400, { error: 'Please select your NGO working field / area.' });
         return;
+      }
+      if (role === 'ngo') {
+        if (!darpanId || !/^[A-Z]{2}\/\d{4}\/\d{5,9}$/.test(darpanId)) {
+          sendJson(req, res, 400, { error: 'Please enter a valid NGO Darpan ID (format: DL/2020/0254819).' });
+          return;
+        }
+        if (fcraRegistrationNo && !/^\d{9}$/.test(fcraRegistrationNo)) {
+          sendJson(req, res, 400, { error: 'FCRA Registration No. must be 9 digits (leave blank if not applicable).' });
+          return;
+        }
+        if (!registration12A || registration12A.length < 8) {
+          sendJson(req, res, 400, { error: 'Please enter a valid 12A Registration Number (at least 8 characters).' });
+          return;
+        }
       }
 
       const db = readDb();
@@ -246,6 +266,9 @@ const server = http.createServer(async (req, res) => {
         interests: role === 'volunteer' && interests.length > 0 ? interests : undefined,
         resumeFileName: role === 'volunteer' ? resumeFileName : undefined,
         ngoFocusArea: role === 'ngo' ? ngoFocusArea : undefined,
+        darpanId: role === 'ngo' ? darpanId : undefined,
+        fcraRegistrationNo: role === 'ngo' ? fcraRegistrationNo : undefined,
+        registration12A: role === 'ngo' ? registration12A : undefined,
         lastLoginAt: new Date().toISOString(),
       };
 
@@ -275,6 +298,10 @@ const server = http.createServer(async (req, res) => {
           category: ngoFocusArea,
           location: 'New Delhi, Delhi NCR',
           verified: false,
+          darpanId,
+          fcraRegistrationNo,
+          registration12A,
+          taxExemption: registration12A ? '12A Submitted (Pending Verification)' : 'Pending Verification',
           contactEmail: email,
           phone: phone || '+91 98000 00000',
           website: 'https://volunteermatch.ai',

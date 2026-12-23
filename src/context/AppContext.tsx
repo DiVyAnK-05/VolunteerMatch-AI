@@ -109,6 +109,9 @@ interface AppContextType {
     resumeFileSize?: number;
     resumeDataUrl?: string;
     ngoFocusArea?: string;
+    darpanId?: string;
+    fcraRegistrationNo?: string;
+    registration12A?: string;
   }) => Promise<{ ok: boolean; error?: string }>;
   loginWithDemo: (role: 'volunteer' | 'ngo') => Promise<void>;
   logout: () => Promise<void>;
@@ -926,6 +929,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     resumeFileSize?: number;
     resumeDataUrl?: string;
     ngoFocusArea?: string;
+    darpanId?: string;
+    fcraRegistrationNo?: string;
+    registration12A?: string;
   }): Promise<{ ok: boolean; error?: string }> => {
     const normalizedEmail = payload.email.trim().toLowerCase();
     const res = await apiRequest<{ token: string; user: AuthUser; ngo?: NGO }>('/api/auth/register', {
@@ -978,6 +984,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (payload.role === 'ngo' && !payload.ngoFocusArea?.trim()) {
         return { ok: false, error: 'Please select your NGO working field / area.' };
       }
+      const cleanDarpanId = payload.darpanId?.trim().toUpperCase();
+      const cleanFcra = payload.fcraRegistrationNo?.trim().toUpperCase();
+      const clean12A = payload.registration12A?.trim().toUpperCase();
+      if (payload.role === 'ngo') {
+        if (!cleanDarpanId || !/^[A-Z]{2}\/\d{4}\/\d{5,9}$/.test(cleanDarpanId)) {
+          return { ok: false, error: 'Please enter a valid NGO Darpan ID (format: DL/2020/0254819).' };
+        }
+        if (cleanFcra && !/^\d{9}$/.test(cleanFcra)) {
+          return { ok: false, error: 'FCRA Registration No. must be 9 digits (leave blank if not applicable).' };
+        }
+        if (!clean12A || clean12A.length < 8) {
+          return { ok: false, error: 'Please enter a valid 12A Registration Number (at least 8 characters).' };
+        }
+      }
 
       const accounts = readLocalAccounts();
       if (
@@ -998,6 +1018,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         interests: payload.role === 'volunteer' && payload.interests?.length ? payload.interests : undefined,
         resumeFileName: payload.role === 'volunteer' ? payload.resumeFileName : undefined,
         ngoFocusArea: payload.role === 'ngo' ? payload.ngoFocusArea?.trim() : undefined,
+        darpanId: payload.role === 'ngo' ? cleanDarpanId : undefined,
+        fcraRegistrationNo: payload.role === 'ngo' ? cleanFcra || undefined : undefined,
+        registration12A: payload.role === 'ngo' ? clean12A : undefined,
         lastLoginAt: new Date().toISOString(),
       };
       const passwordHash = await sha256Hex(payload.password);
@@ -1030,6 +1053,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           category: focus,
           location: 'New Delhi, Delhi NCR',
           verified: false,
+          darpanId: cleanDarpanId,
+          fcraRegistrationNo: cleanFcra || undefined,
+          registration12A: clean12A,
+          taxExemption: clean12A ? '12A Submitted (Pending Verification)' : 'Pending Verification',
           contactEmail: normalizedEmail,
           phone: payload.phone?.trim() || '+91 98000 00000',
           website: 'https://volunteermatch.ai',
