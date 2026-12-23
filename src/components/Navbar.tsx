@@ -16,7 +16,8 @@ import {
   Menu,
   X,
   ShieldCheck,
-  Flag
+  Flag,
+  MessageSquare
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
@@ -50,13 +51,14 @@ export const Navbar: React.FC<Props> = ({ onOpenProfile }) => {
       : userRole === 'ngo'
       ? [
           { id: 'ngo-hub', label: 'NGO Hub', icon: Building2 },
-          { id: 'reviews', label: 'Reviews', icon: Award },
+          { id: 'reviews', label: 'Reviews', icon: MessageSquare },
         ]
       : [
           { id: 'opportunities', label: 'Discover', icon: Sparkles },
           { id: 'schedule', label: 'Schedule', icon: Calendar },
           { id: 'tasks', label: 'Tasks', icon: CheckSquare },
           { id: 'passport', label: 'Passport', icon: Award },
+          { id: 'reviews', label: 'Reviews', icon: MessageSquare },
         ];
 
   const activeNGO = ngos.find(n => n.id === selectedNGOId) || ngos[0];

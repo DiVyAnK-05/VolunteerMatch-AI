@@ -74,13 +74,17 @@ const MainApp: React.FC = () => {
             {activeTab === 'schedule' && <ScheduleView />}
             {activeTab === 'tasks' && <TaskBoardView />}
             {activeTab === 'passport' && <PassportView />}
-            {activeTab !== 'schedule' && activeTab !== 'tasks' && activeTab !== 'passport' && (
-              <OpportunitiesView
-                onSelectOpportunity={opp => setSelectedOpportunity(opp)}
-                onOpenProfile={() => setIsProfileModalOpen(true)}
-                onOpenQuickApply={opp => setSelectedOpportunity(opp)}
-              />
-            )}
+            {activeTab === 'reviews' && <ReviewsView />}
+            {activeTab !== 'schedule' &&
+              activeTab !== 'tasks' &&
+              activeTab !== 'passport' &&
+              activeTab !== 'reviews' && (
+                <OpportunitiesView
+                  onSelectOpportunity={opp => setSelectedOpportunity(opp)}
+                  onOpenProfile={() => setIsProfileModalOpen(true)}
+                  onOpenQuickApply={opp => setSelectedOpportunity(opp)}
+                />
+              )}
           </>
         )}
       </main>
@@ -171,6 +175,11 @@ const MainApp: React.FC = () => {
                     <li>
                       <button onClick={() => setActiveTab('passport')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
                         🎖️ Service Passport &amp; Certificates
+                      </button>
+                    </li>
+                    <li>
+                      <button onClick={() => setActiveTab('reviews')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
+                        ⭐ Reviews &amp; Feedback
                       </button>
                     </li>
                   </>
