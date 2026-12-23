@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 
 const MainApp: React.FC = () => {
-  const { activeTab, setActiveTab, currentUser } = useApp();
+  const { activeTab, setActiveTab, currentUser, userRole } = useApp();
   
   const [selectedOpportunity, setSelectedOpportunity] = useState<Opportunity | null>(null);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
@@ -59,27 +59,30 @@ const MainApp: React.FC = () => {
       {/* Sticky Navigation */}
       <Navbar onOpenProfile={() => setIsProfileModalOpen(true)} />
 
-      {/* Main Content Area */}
+      {/* Main Content Area — strictly isolated by logged-in role */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
-        {activeTab === 'opportunities' && (
-          <OpportunitiesView
-            onSelectOpportunity={opp => setSelectedOpportunity(opp)}
-            onOpenProfile={() => setIsProfileModalOpen(true)}
-            onOpenQuickApply={opp => setSelectedOpportunity(opp)}
-          />
+        {userRole === 'admin' && <AdminPortalView />}
+
+        {userRole === 'ngo' && (
+          <>
+            {activeTab === 'reviews' ? <ReviewsView /> : <NGOHubView />}
+          </>
         )}
 
-        {activeTab === 'schedule' && <ScheduleView />}
-
-        {activeTab === 'tasks' && <TaskBoardView />}
-
-        {activeTab === 'passport' && <PassportView />}
-
-        {activeTab === 'ngo-hub' && <NGOHubView />}
-
-        {activeTab === 'reviews' && <ReviewsView />}
-
-        {activeTab === 'admin' && <AdminPortalView />}
+        {userRole === 'volunteer' && (
+          <>
+            {activeTab === 'schedule' && <ScheduleView />}
+            {activeTab === 'tasks' && <TaskBoardView />}
+            {activeTab === 'passport' && <PassportView />}
+            {activeTab !== 'schedule' && activeTab !== 'tasks' && activeTab !== 'passport' && (
+              <OpportunitiesView
+                onSelectOpportunity={opp => setSelectedOpportunity(opp)}
+                onOpenProfile={() => setIsProfileModalOpen(true)}
+                onOpenQuickApply={opp => setSelectedOpportunity(opp)}
+              />
+            )}
+          </>
+        )}
       </main>
 
       {/* Modals & Slide-ins */}
@@ -95,9 +98,11 @@ const MainApp: React.FC = () => {
         <ProfileModal onClose={() => setIsProfileModalOpen(false)} />
       )}
 
-      <AIAssistantDrawer
-        onSelectOpportunity={opp => setSelectedOpportunity(opp)}
-      />
+      {userRole === 'volunteer' && (
+        <AIAssistantDrawer
+          onSelectOpportunity={opp => setSelectedOpportunity(opp)}
+        />
+      )}
 
       {/* Toast Alert System */}
       <ToastContainer />
@@ -121,47 +126,64 @@ const MainApp: React.FC = () => {
             </div>
 
             <div>
-              <h4 className="text-slate-900 dark:text-white font-bold text-xs uppercase tracking-wider mb-3">Platform Navigation</h4>
+              <h4 className="text-slate-900 dark:text-white font-bold text-xs uppercase tracking-wider mb-3">
+                {userRole === 'admin' ? 'Admin Controls' : userRole === 'ngo' ? 'NGO Workspace' : 'Platform Navigation'}
+              </h4>
               <ul className="space-y-2 text-[11px]">
-                <li>
-                  <button onClick={() => setActiveTab('opportunities')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
-                    🔍 AI Opportunity Matcher
-                  </button>
-                </li>
-                <li>
-                  <button onClick={() => setActiveTab('schedule')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
-                    📅 Volunteer Shift Calendar & iCal
-                  </button>
-                </li>
-                <li>
-                  <button onClick={() => setActiveTab('tasks')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
-                    📋 Project Kanban Task Board
-                  </button>
-                </li>
-                <li>
-                  <button onClick={() => setActiveTab('passport')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
-                    🎖️ Service Passport & Certificates
-                  </button>
-                </li>
+                {userRole === 'admin' && (
+                  <li>
+                    <button onClick={() => setActiveTab('admin')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
+                      🛡️ Admin Command Center
+                    </button>
+                  </li>
+                )}
+                {userRole === 'ngo' && (
+                  <>
+                    <li>
+                      <button onClick={() => setActiveTab('ngo-hub')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
+                        🏢 NGO Coordinator Hub
+                      </button>
+                    </li>
+                    <li>
+                      <button onClick={() => setActiveTab('reviews')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
+                        ⭐ Feedback &amp; Endorsements
+                      </button>
+                    </li>
+                  </>
+                )}
+                {userRole === 'volunteer' && (
+                  <>
+                    <li>
+                      <button onClick={() => setActiveTab('opportunities')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
+                        🔍 Discover Opportunities
+                      </button>
+                    </li>
+                    <li>
+                      <button onClick={() => setActiveTab('schedule')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
+                        📅 Volunteer Shift Calendar &amp; iCal
+                      </button>
+                    </li>
+                    <li>
+                      <button onClick={() => setActiveTab('tasks')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
+                        📋 Project Kanban Task Board
+                      </button>
+                    </li>
+                    <li>
+                      <button onClick={() => setActiveTab('passport')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
+                        🎖️ Service Passport &amp; Certificates
+                      </button>
+                    </li>
+                  </>
+                )}
               </ul>
             </div>
 
             <div>
-              <h4 className="text-slate-900 dark:text-white font-bold text-xs uppercase tracking-wider mb-3">Community Hub</h4>
+              <h4 className="text-slate-900 dark:text-white font-bold text-xs uppercase tracking-wider mb-3">Account</h4>
               <ul className="space-y-2 text-[11px]">
                 <li>
-                  <button onClick={() => setActiveTab('ngo-hub')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
-                    🏢 NGO Coordinator Dashboard
-                  </button>
-                </li>
-                <li>
-                  <button onClick={() => setActiveTab('reviews')} className="hover:text-slate-900 dark:hover:text-white transition-colors">
-                    ⭐ Feedback & Endorsements
-                  </button>
-                </li>
-                <li>
                   <button onClick={() => setIsProfileModalOpen(true)} className="hover:text-slate-900 dark:hover:text-white transition-colors">
-                    ⚙️ AI Compatibility Calibration
+                    ⚙️ {userRole === 'admin' ? 'Admin Account' : userRole === 'ngo' ? 'Organization Profile' : 'AI Compatibility Preferences'}
                   </button>
                 </li>
               </ul>

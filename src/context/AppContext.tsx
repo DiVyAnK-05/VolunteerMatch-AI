@@ -349,6 +349,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           if (meRes.ok && meRes.data?.user) {
             setCurrentUser(meRes.data.user);
             setUserRole(meRes.data.user.role);
+            setActiveTabState(
+              meRes.data.user.role === 'admin'
+                ? 'admin'
+                : meRes.data.user.role === 'ngo'
+                ? 'ngo-hub'
+                : 'opportunities'
+            );
           } else if (meRes.status === 401) {
             setAuthToken(null);
             setCurrentUser(null);
@@ -363,6 +370,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             if (parsed?.id && parsed?.role) {
               setCurrentUser(parsed);
               setUserRole(parsed.role);
+              setActiveTabState(
+                parsed.role === 'admin'
+                  ? 'admin'
+                  : parsed.role === 'ngo'
+                  ? 'ngo-hub'
+                  : 'opportunities'
+              );
             }
           }
         } catch {

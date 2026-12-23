@@ -27,7 +27,6 @@ interface Props {
 export const Navbar: React.FC<Props> = ({ onOpenProfile }) => {
   const {
     userRole,
-    setUserRole,
     activeTab,
     setActiveTab,
     volunteerProfile,
@@ -45,14 +44,20 @@ export const Navbar: React.FC<Props> = ({ onOpenProfile }) => {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const navItems = [
-    { id: 'opportunities', label: 'Discover', icon: Sparkles },
-    { id: 'schedule', label: 'Schedule', icon: Calendar },
-    { id: 'tasks', label: 'Tasks', icon: CheckSquare },
-    { id: 'passport', label: 'Passport', icon: Award },
-    { id: 'ngo-hub', label: 'NGO Hub', icon: Building2 },
-    { id: 'admin', label: 'Admin', icon: ShieldCheck },
-  ];
+  const navItems =
+    userRole === 'admin'
+      ? [{ id: 'admin', label: 'Admin Portal', icon: ShieldCheck }]
+      : userRole === 'ngo'
+      ? [
+          { id: 'ngo-hub', label: 'NGO Hub', icon: Building2 },
+          { id: 'reviews', label: 'Reviews', icon: Award },
+        ]
+      : [
+          { id: 'opportunities', label: 'Discover', icon: Sparkles },
+          { id: 'schedule', label: 'Schedule', icon: Calendar },
+          { id: 'tasks', label: 'Tasks', icon: CheckSquare },
+          { id: 'passport', label: 'Passport', icon: Award },
+        ];
 
   const activeNGO = ngos.find(n => n.id === selectedNGOId) || ngos[0];
   const displayName =
@@ -86,53 +91,24 @@ export const Navbar: React.FC<Props> = ({ onOpenProfile }) => {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Persona Switcher */}
-            <div className="flex items-center bg-white/70 dark:bg-slate-800 border border-emerald-200/90 dark:border-slate-700 rounded-lg p-0.5 text-[11px] font-semibold">
-              <button
-                type="button"
-                onClick={() => {
-                  setUserRole('volunteer');
-                  if (activeTab === 'ngo-hub' || activeTab === 'admin') setActiveTab('opportunities');
-                }}
-                className={`px-2 py-0.5 rounded-md transition-all flex items-center gap-1 whitespace-nowrap cursor-pointer ${
-                  userRole === 'volunteer'
-                    ? 'bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-xs font-bold'
-                    : 'text-pink-900/75 dark:text-slate-300 hover:text-pink-950 dark:hover:text-white'
-                }`}
-              >
-                <UserCheck className="w-3 h-3 shrink-0" />
-                <span>Volunteer</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setUserRole('ngo');
-                  setActiveTab('ngo-hub');
-                }}
-                className={`px-2 py-0.5 rounded-md transition-all flex items-center gap-1 whitespace-nowrap cursor-pointer ${
-                  userRole === 'ngo'
-                    ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs font-bold'
-                    : 'text-pink-900/75 dark:text-slate-300 hover:text-pink-950 dark:hover:text-white'
-                }`}
-              >
-                <Building2 className="w-3 h-3 shrink-0" />
-                <span>NGO Hub</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setUserRole('admin');
-                  setActiveTab('admin');
-                }}
-                className={`px-2 py-0.5 rounded-md transition-all flex items-center gap-1 whitespace-nowrap cursor-pointer ${
-                  userRole === 'admin'
-                    ? 'bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-xs font-bold'
-                    : 'text-pink-900/75 dark:text-slate-300 hover:text-pink-950 dark:hover:text-white'
-                }`}
-              >
-                <ShieldCheck className="w-3 h-3 shrink-0" />
-                <span>Admin</span>
-              </button>
+            {/* Active Portal Badge (strictly matches logged-in role) */}
+            <div className="flex items-center gap-1.5 bg-white/80 dark:bg-slate-800 border border-emerald-200/90 dark:border-slate-700 rounded-full px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
+              {userRole === 'admin' ? (
+                <>
+                  <ShieldCheck className="w-3 h-3 shrink-0" />
+                  <span>Admin Portal</span>
+                </>
+              ) : userRole === 'ngo' ? (
+                <>
+                  <Building2 className="w-3 h-3 shrink-0" />
+                  <span>NGO Portal</span>
+                </>
+              ) : (
+                <>
+                  <UserCheck className="w-3 h-3 shrink-0" />
+                  <span>Volunteer Portal</span>
+                </>
+              )}
             </div>
 
             <button
@@ -154,7 +130,7 @@ export const Navbar: React.FC<Props> = ({ onOpenProfile }) => {
           {/* Brand Logo */}
           <button
             type="button"
-            onClick={() => handleSelectTab('opportunities')}
+            onClick={() => handleSelectTab(userRole === 'admin' ? 'admin' : userRole === 'ngo' ? 'ngo-hub' : 'opportunities')}
             className="flex items-center gap-2.5 cursor-pointer group shrink-0 text-left"
           >
             <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform shrink-0">
@@ -228,15 +204,17 @@ export const Navbar: React.FC<Props> = ({ onOpenProfile }) => {
               </button>
             )}
 
-            {/* AI Assistant Button */}
-            <button
-              type="button"
-              onClick={() => setAiAssistantOpen(!aiAssistantOpen)}
-              className="h-9 flex items-center gap-1.5 px-2.5 sm:px-3.5 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-xl text-xs font-bold shadow-xs hover:shadow-md hover:brightness-105 active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Bot className="w-4 h-4 shrink-0" />
-              <span className="hidden sm:inline">Ask AI</span>
-            </button>
+            {/* AI Assistant Button (Volunteer only) */}
+            {userRole === 'volunteer' && (
+              <button
+                type="button"
+                onClick={() => setAiAssistantOpen(!aiAssistantOpen)}
+                className="h-9 flex items-center gap-1.5 px-2.5 sm:px-3.5 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-xl text-xs font-bold shadow-xs hover:shadow-md hover:brightness-105 active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Bot className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">Ask AI</span>
+              </button>
+            )}
 
             {/* Compact Single-Line Profile Pill */}
             <button
