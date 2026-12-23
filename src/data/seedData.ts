@@ -812,14 +812,14 @@ export const initialApplications: Application[] = [
     id: 'app-delhi-1',
     opportunityId: 'opp-delhi-1',
     opportunityTitle: 'Weekend Scratch & Python Coding Mentor for Street Children',
-    volunteerId: 'vol-delhi-101',
-    volunteerName: 'Aarav Sharma',
-    volunteerAvatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=250&auto=format&fit=crop&q=80',
-    volunteerEmail: 'aarav.sharma@example.in',
+    volunteerId: 'vol-delhi-104',
+    volunteerName: 'Ananya Gupta',
+    volunteerAvatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=250&auto=format&fit=crop&q=80',
+    volunteerEmail: 'ananya.gupta@example.in',
     volunteerExperience: 'Intermediate',
     appliedAt: '2026-11-12',
-    status: 'accepted',
-    notes: 'Very excited to mentor kids at Yamuna Bank! I have experience teaching basic Scratch games and speaking Hindi fluently.',
+    status: 'pending',
+    notes: 'Excited to mentor kids at Yamuna Bank! I have experience teaching basic Scratch games and speaking Hindi fluently.',
     matchScore: 98,
     matchBreakdown: {
       overallScore: 98,
@@ -895,6 +895,60 @@ export const initialApplications: Application[] = [
       missingSkills: []
     },
     assignedShiftId: 'shift-delhi-201'
+  },
+  {
+    id: 'app-delhi-4',
+    opportunityId: 'opp-delhi-3',
+    opportunityTitle: 'Odha Do Zindagi: Winter Woolens & School Kit Assembly Drive',
+    volunteerId: 'vol-delhi-404',
+    volunteerName: 'Rohan Mehra',
+    volunteerAvatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=250&auto=format&fit=crop&q=80',
+    volunteerEmail: 'rohan.mehra@example.in',
+    volunteerExperience: 'Intermediate',
+    appliedAt: '2026-11-15',
+    status: 'accepted',
+    notes: 'Happy to assist with sorting winter relief kits at the Sarita Vihar center.',
+    matchScore: 91,
+    matchBreakdown: {
+      overallScore: 91,
+      skillsScore: 90,
+      interestsScore: 95,
+      availabilityScore: 90,
+      experienceScore: 90,
+      locationScore: 92,
+      matchHighlights: ['Experience in community logistics', 'South Delhi weekend availability'],
+      growthOpportunities: ['Lead inventory check team'],
+      matchedSkills: ['Event Coordination', 'Food Distribution'],
+      missingSkills: []
+    },
+    assignedShiftId: 'shift-delhi-301'
+  },
+  {
+    id: 'app-delhi-5',
+    opportunityId: 'opp-delhi-5',
+    opportunityTitle: 'Stray Dog Vaccination & Winter Blanket Care Camp',
+    volunteerId: 'vol-delhi-505',
+    volunteerName: 'Simran Kaur',
+    volunteerAvatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=250&auto=format&fit=crop&q=80',
+    volunteerEmail: 'simran.kaur@example.in',
+    volunteerExperience: 'Advanced',
+    appliedAt: '2026-11-16',
+    status: 'pending',
+    notes: 'Passionate about animal welfare and trained in basic first aid handling.',
+    matchScore: 95,
+    matchBreakdown: {
+      overallScore: 95,
+      skillsScore: 96,
+      interestsScore: 100,
+      availabilityScore: 92,
+      experienceScore: 100,
+      locationScore: 88,
+      matchHighlights: ['Animal Care experience', 'First Aid trained'],
+      growthOpportunities: ['Community awareness lead'],
+      matchedSkills: ['Animal Care', 'First Aid / CPR'],
+      missingSkills: []
+    },
+    assignedShiftId: 'shift-delhi-501'
   }
 ];
 
