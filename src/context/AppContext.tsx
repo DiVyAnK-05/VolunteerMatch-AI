@@ -131,6 +131,40 @@ interface AppContextType {
 
 const LOCAL_SESSION_KEY = 'vm_local_demo_session';
 const LOCAL_ACCOUNTS_KEY = 'vm_local_demo_accounts';
+const SEED_VERSION_KEY = 'vm_seed_version';
+const CURRENT_SEED_VERSION = '2026-12-23-v2';
+
+// Run once synchronously on module load so stale pre-upgrade localStorage data
+// (duplicate Aarav Sharma test rows & old inflated profile) is cleanly replaced.
+function ensureFreshLocalSeedVersion() {
+  try {
+    if (localStorage.getItem(SEED_VERSION_KEY) !== CURRENT_SEED_VERSION) {
+      const keepTheme = localStorage.getItem('vm_theme');
+      const keepSession = localStorage.getItem(LOCAL_SESSION_KEY);
+      const keepAccounts = localStorage.getItem(LOCAL_ACCOUNTS_KEY);
+      const keepRole = localStorage.getItem('vm_role');
+      localStorage.removeItem('vm_applications');
+      localStorage.removeItem('vm_volunteer');
+      localStorage.removeItem('vm_opportunities');
+      localStorage.removeItem('vm_schedule');
+      localStorage.removeItem('vm_tasks');
+      localStorage.removeItem('vm_history');
+      localStorage.removeItem('vm_reviews');
+      localStorage.removeItem('vm_certificates');
+      localStorage.removeItem('vm_complaints');
+      localStorage.removeItem('vm_ngos');
+      if (keepTheme) localStorage.setItem('vm_theme', keepTheme);
+      if (keepSession) localStorage.setItem(LOCAL_SESSION_KEY, keepSession);
+      if (keepAccounts) localStorage.setItem(LOCAL_ACCOUNTS_KEY, keepAccounts);
+      if (keepRole) localStorage.setItem('vm_role', keepRole);
+      localStorage.setItem(SEED_VERSION_KEY, CURRENT_SEED_VERSION);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+ensureFreshLocalSeedVersion();
 
 interface LocalDemoAccount {
   user: AuthUser;
@@ -1262,6 +1296,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const resetToDemoData = () => {
     localStorage.clear();
     localStorage.setItem('vm_theme', theme);
+    localStorage.setItem(SEED_VERSION_KEY, CURRENT_SEED_VERSION);
     void apiRequest('/api/reset', { method: 'POST' });
     setVolunteerProfile(initialVolunteerProfile);
     setOpportunities(initialOpportunities);

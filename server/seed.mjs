@@ -850,7 +850,7 @@ export function createInitialSeedData() {
       },
       {
         id: 'app-delhi-4',
-        opportunityId: 'opp-delhi-3',
+        opportunityId: 'opp-delhi-4',
         opportunityTitle: 'Odha Do Zindagi: Winter Woolens & School Kit Assembly Drive',
         volunteerId: 'vol-delhi-404',
         volunteerName: 'Rohan Mehra',
@@ -877,8 +877,8 @@ export function createInitialSeedData() {
       },
       {
         id: 'app-delhi-5',
-        opportunityId: 'opp-delhi-5',
-        opportunityTitle: 'Stray Dog Vaccination & Winter Blanket Care Camp',
+        opportunityId: 'opp-delhi-6',
+        opportunityTitle: 'Indie Rescue Dog Socialization & Weekend Care Camp',
         volunteerId: 'vol-delhi-505',
         volunteerName: 'Simran Kaur',
         volunteerAvatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=250&auto=format&fit=crop&q=80',
@@ -901,6 +901,33 @@ export function createInitialSeedData() {
           missingSkills: []
         },
         assignedShiftId: 'shift-delhi-501'
+      },
+      {
+        id: 'app-delhi-6',
+        opportunityId: 'opp-delhi-7',
+        opportunityTitle: 'Digital Literacy Portal UI/UX & Hindi Curriculum Development',
+        volunteerId: 'vol-delhi-101',
+        volunteerName: 'Aarav Sharma',
+        volunteerAvatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=250&auto=format&fit=crop&q=80',
+        volunteerEmail: 'aarav.sharma@example.in',
+        volunteerExperience: 'Intermediate',
+        appliedAt: '2026-11-17',
+        status: 'pending',
+        notes: 'Software engineer excited to contribute to the Hindi digital literacy portal remotely.',
+        matchScore: 72,
+        matchBreakdown: {
+          overallScore: 72,
+          skillsScore: 76,
+          interestsScore: 100,
+          availabilityScore: 10,
+          experienceScore: 100,
+          locationScore: 90,
+          matchHighlights: ['Web Development & Python skills', 'Strong Tech for Social Good alignment', 'Remote friendly'],
+          growthOpportunities: ['Flexible scheduling around Tuesday evening slot'],
+          matchedSkills: ['Web Development', 'Python', 'Hindi & English Fluency'],
+          missingSkills: ['Graphic Design']
+        },
+        assignedShiftId: 'shift-delhi-701'
       }
     ],
     complaints: [
