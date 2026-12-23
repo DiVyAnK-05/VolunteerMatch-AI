@@ -132,7 +132,7 @@ interface AppContextType {
 const LOCAL_SESSION_KEY = 'vm_local_demo_session';
 const LOCAL_ACCOUNTS_KEY = 'vm_local_demo_accounts';
 const SEED_VERSION_KEY = 'vm_seed_version';
-const CURRENT_SEED_VERSION = '2026-12-23-v2';
+const CURRENT_SEED_VERSION = '2026-12-23-v3';
 
 // Run once synchronously on module load so stale pre-upgrade localStorage data
 // (duplicate Aarav Sharma test rows & old inflated profile) is cleanly replaced.
