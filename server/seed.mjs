@@ -14,20 +14,15 @@ export function createInitialSeedData() {
         'Teaching & Tutoring',
         'Python',
         'Web Development',
-        'Food Distribution',
         'Event Coordination',
         'First Aid / CPR',
-        'Hindi & English Fluency',
-        'Graphic Design',
-        'Public Speaking'
+        'Hindi & English Fluency'
       ],
       interests: [
         'Slum Education & Youth',
-        'Hunger Relief & Food Rescue',
-        'Environment & Clean Air',
-        'Winter Relief & Slum Support',
         'Tech for Social Good',
-        'Animal Welfare & Stray Care'
+        'Environment & Clean Air',
+        'Winter Relief & Slum Support'
       ],
       availability: {
         days: ['Saturday', 'Sunday', 'Thursday'],
